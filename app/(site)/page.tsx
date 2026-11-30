@@ -12,8 +12,14 @@ import {
   isGuide,
   storyHref,
   storyLabel,
+  formatDate,
 } from "@/lib/publication";
-import { StoryImage, StoryPreview, Newsletter } from "@/components/Publication";
+import { StoryImage, Newsletter } from "@/components/Publication";
+import { firstSentence, homepageStories } from "@/lib/homepage";
+import { localClock } from "@/lib/event-time";
+import HomeDirectory from "@/components/HomeDirectory";
+import HomepageClickMetrics from "@/components/HomepageClickMetrics";
+
 export const metadata = landingPageMetadata({
   path: "/",
   title: "Gwinnett County Food, Events & Guides",
@@ -26,31 +32,23 @@ export const metadata = landingPageMetadata({
 
 export const revalidate = 60;
 export default async function HomePage() {
-  const { stories, settings } = await getPublication();
-  const featured = settings.featuredPost || stories.find(isGuide) || stories[0];
-  const sidebar = (
-    settings.sidebarPosts?.length ? settings.sidebarPosts : stories
-  )
-    .filter((s) => s._id !== featured?._id)
-    .slice(0, 3);
-  const guides = (
-    settings.featuredGuides?.length
-      ? settings.featuredGuides
-      : stories.filter(isGuide)
-  )
-    .filter((s) => s._id !== featured?._id)
-    .slice(0, 2);
+  const { stories, settings, businesses } = await getPublication();
+  const now = Date.now();
+  const { lead: featured, sidebar } = homepageStories(stories, settings, now);
   return (
     <main id="main" className="site-width homepage">
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@type":"WebPage","@id":siteUrl+"/#homepage",url:siteUrl+"/",name:publisher.name,isPartOf:{"@id":website["@id"]},about:{"@id":publisher["@id"]}})}}/>
-      <a className="text-link" style={{ display: "flex", alignItems: "center", gap: ".45rem", paddingBlock: ".8rem", borderBottom: "1px solid currentColor" }} href={facebookGroup} target="_blank" rel="noopener noreferrer">
-        <strong>{groupAudience.memberCountDisplay} members</strong> in our Facebook group <DirectionIcon />
-      </a>
-      <div className="lead-layout" style={{ marginTop: "1.25rem" }}>
+      <HomepageClickMetrics />
+      <div className="home-community-line">
+        <a href={facebookGroup} target="_blank" rel="noopener noreferrer">
+          Join {groupAudience.memberCountDisplay} locals on Facebook <DirectionIcon />
+        </a>
+      </div>
+      <div className="lead-layout">
         <section className="lead-story" aria-label="Featured story">
           {featured ? (
             <>
-              <p className="story-label">{storyLabel(featured)}</p>
+              <p className="story-label">{storyLabel(featured)}{featured.publishedAt && <> · <time dateTime={featured.publishedAt}>{formatDate(featured.publishedAt)}</time></>}</p>
               <h1 className="featured-headline">
                 <Link href={storyHref(featured)}>{featured.title}</Link>
               </h1>
@@ -58,12 +56,13 @@ export default async function HomePage() {
                 <StoryImage story={featured} priority />
               </Link>
               {featured.excerpt && (
-                <p className="lead-deck">{featured.excerpt}</p>
+                <p className="lead-deck">{firstSentence(featured.excerpt)}</p>
               )}
-              <Link className="text-link" href={storyHref(featured)}>
+              <div className="home-lead-links"><Link className="text-link" href={storyHref(featured)}>
                 {isGuide(featured) ? "Read the guide" : "Read the story"}{" "}
                 <DirectionIcon />
               </Link>
+              <Link className="home-weekend-shortcut" href="/this-weekend" data-home-placement="weekend_shortcut">This weekend in Gwinnett</Link></div>
             </>
           ) : (
             <>
@@ -84,10 +83,14 @@ export default async function HomePage() {
             </>
           )}
         </section>
-        <aside className="latest-stories">
+        <aside className="latest-stories" data-home-placement="secondary_story">
           <h2>Around Gwinnett</h2>
           {sidebar.length ? (
-            sidebar.map((s) => <StoryPreview key={s._id} story={s} />)
+            sidebar.map(story => <article className="story-preview" key={story._id}>
+              <p className="story-label">{storyLabel(story)}{story.publishedAt && <> · <time dateTime={story.publishedAt}>{formatDate(story.publishedAt)}</time></>}</p>
+              <h3><Link href={storyHref(story)}>{story.title}</Link></h3>
+              {story.excerpt && <p className="home-story-summary">{firstSentence(story.excerpt)}</p>}
+            </article>)
           ) : (
             <>
               {[
@@ -118,30 +121,7 @@ export default async function HomePage() {
       <WeekendPreview />
       <CalendarHighlights />
       <Newsletter url={settings.newsletterUrl} />
-      <section className="guides-section">
-        <div className="section-heading">
-          <h2>More useful guides</h2>
-          <Link href="/guides" className="text-link">
-            Browse all guides <DirectionIcon />
-          </Link>
-        </div>
-        <div className="guide-grid">
-          {guides.length ? (
-            guides.map((s) => <StoryPreview key={s._id} story={s} />)
-          ) : (
-            <>
-              <div>
-                <h3>Find your next local favorite.</h3>
-                <p>Our food guides are on the way.</p>
-              </div>
-              <div>
-                <h3>Get to know your neighborhood.</h3>
-                <p>Practical local guides are coming soon.</p>
-              </div>
-            </>
-          )}
-        </div>
-      </section>
+      <HomeDirectory listings={businesses} today={localClock(now).slice(0, 10)} />
       <section className="home-business"><div><h2>Reach Gwinnett locals</h2>
         <p>Put your business in the directory or introduce it to the ATG community through a sponsorship.</p></div>
         <div className="home-actions"><Link className="button button-ink" href="/advertise">Advertise with ATG</Link>

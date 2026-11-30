@@ -1,5 +1,24 @@
-.section{width:min(100% - 2rem,68rem);margin:2.5rem auto}
-.section h2{font-size:clamp(1.5rem,3vw,2rem);margin:0 0 1rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1rem}
-.grid article{padding:1.1rem;background:#f2f6f1;border:1px solid #c7d6ca;border-radius:.65rem}
-.grid h3{font-size:1.15rem;margin:0}.grid p{margin:.8rem 0 0}.grid small{display:block;color:#345443;margin-bottom:.25rem}.grid a{text-decoration:underline;text-underline-offset:.18em}
+.section { margin-block: clamp(1.5rem, 3vw, 2.5rem); }
+.section h2 { margin: 0 0 1rem; font-size: clamp(1.5rem, 3vw, 2rem); }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.grid article {
+  position: relative; display: grid; grid-template-columns: 4.5rem 1fr; align-items: start; gap: 1rem;
+  min-width: 0; padding: 1.1rem; border: 1px solid #dcd7ca; border-radius: 4px;
+}
+.grid article:hover, .grid article:focus-within { border-color: var(--text-orange); }
+.art { display: block; aspect-ratio: 1; background: #fff7ea url("/images/home-calendar-sprites.jpg") no-repeat 0 50% / 300% 100%; border-radius: 4px; }
+.grid h3 { font-size: 1.125rem; line-height: 1.2; margin: 0; }
+.calendarLink::after { content: ""; position: absolute; inset: 0; }
+.grid p { font-size: .94rem; margin: .45rem 0 0; line-height: 1.35; }
+.grid small { display: block; color: var(--text-orange); font-weight: 700; font-size: .82rem; margin-bottom: .15rem; }
+.eventLink { position: relative; text-decoration: underline; text-underline-offset: .15em; }
+@media (min-width: 761px) and (max-width: 1000px) {
+  .grid article { grid-template-columns: 1fr; gap: .75rem; }
+  .art { width: 4rem; }
+}
+@media (max-width: 760px) {
+  .grid { grid-template-columns: 1fr; gap: .5rem; }
+  .grid article { grid-template-columns: 3.25rem 1fr; align-items: center; padding: .75rem; gap: .85rem; }
+  .grid p { margin-top: .22rem; }
+  .grid small { display: inline; margin-right: .45rem; }
+}
