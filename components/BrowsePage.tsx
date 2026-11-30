@@ -81,7 +81,7 @@ export default async function BrowsePage({
   if (filters.area)
     stories = stories.filter((s) => s.location === filters.area);
   if (kind === "food-drink" || kind === "local-life" || kind === "things-to-do") {
-    return <SectionFront section={kind} stories={stories} businesses={kind === "food-drink" ? await labelBranches(data.businesses) : data.businesses}
+    return <SectionFront section={kind} stories={stories} businesses={kind === "food-drink" ? await labelBranches(await searchDirectory("", null, "", "", data.businesses)) : []}
       filtered={Boolean(filters.format || filters.topic || filters.area)} />;
   }
   const directoryBusinesses = ["search","areas"].includes(kind) ? [...data.businesses,...await directoryPublic()].sort((a,b)=>Number(!!b.premium)-Number(!!a.premium) || a.name.localeCompare(b.name)) : data.businesses;

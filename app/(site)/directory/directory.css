@@ -145,3 +145,21 @@ html:has(.listing-lightbox[open]) { overflow: hidden; }
 .dh-pair .dh-row > div > span { grid-area:6 / 2; justify-self:start; }
 .dh-pair .dh-profile-cta { grid-area:7 / 2; justify-self:start; align-self:end; margin-top:.4rem; }
 @media(min-width:641px){.dh-pair .dh-row { grid-row:span 7; grid-template-rows:subgrid; }}
+
+.dh-form { display:grid; grid-template-columns:minmax(10rem,2fr) repeat(2,minmax(9rem,1fr)) auto; }
+.dh-form label { min-width:0; }
+.dh-form select { text-overflow:ellipsis; font-weight:400; }
+.dh-row .dh-summary { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow:hidden; }
+.dh-logo-link { flex-basis:64px; }
+.dh-pair .dh-row { grid-template-columns:64px minmax(0,1fr); }
+.dh-empty { display:grid; justify-items:start; gap:1rem; }
+#directory-categories { scroll-margin-top:7rem; }
+@media(max-width:720px){
+  .dh header { margin:0 0 1rem; }
+  .dh header h1 { font-size:clamp(2.25rem,8vw,3rem); }
+  .dh-form { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
+  .dh-query,.dh-form button { grid-column:1 / -1; }
+  .dh section { margin-top:1.5rem; }
+  .dh-feature { padding:.9rem; }
+  .dh-pair .dh-row { padding:.85rem; column-gap:.85rem; row-gap:.2rem; }
+}
