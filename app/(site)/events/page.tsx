@@ -1,4 +1,4 @@
-import { eventPageMetadata } from "@/lib/event-metadata";
+import { landingPageMetadata } from "@/lib/landing-page-metadata";
 import Link from "next/link";
 import { arrangeCalendar } from "@/lib/calendar-runs";
 import { calendar, occurrencePath, type EventOccurrence } from "@/lib/events";
@@ -7,11 +7,15 @@ import { facebookGroup } from "@/lib/gwinnett";
 import "@/components/community.css";
 import EventFilters from "./EventFilters";
 import "./agenda.css";
-export const metadata = eventPageMetadata(
-  "Gwinnett County Events Calendar",
-  "Find upcoming and ongoing Gwinnett County events by city, date and audience, or submit a community event.",
-  "/events",
-);
+export const metadata = landingPageMetadata({
+  path: "/events",
+  title: "Gwinnett County Events Calendar",
+  description: "Find events in Gwinnett County this week or pick a date. Filter by city and age group, or jump to library programs, GCPS dates, and Pokémon events.",
+  socialTitle: "What’s happening in Gwinnett this week?",
+  socialDescription: "Pick your city and see what’s coming up, from library storytimes to trivia and Pokémon league nights.",
+  image: "/social/events.jpg",
+  imageAlt: "Events from All Things Gwinnett, with neighbors gathered for an outdoor concert in pixel art.",
+});
 function label(day: string, options: Intl.DateTimeFormatOptions) {
   return new Intl.DateTimeFormat("en-US", {
     ...options,
