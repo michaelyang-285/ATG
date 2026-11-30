@@ -1,3 +1,4 @@
+import { landingPageMetadata } from "@/lib/landing-page-metadata";
 import {publisher,website,siteUrl} from "@/lib/publisher";
 import WeekendPreview from "@/components/WeekendPreview";
 import CalendarHighlights from "@/components/CalendarHighlights";
@@ -13,6 +14,16 @@ import {
   storyLabel,
 } from "@/lib/publication";
 import { StoryImage, StoryPreview, Newsletter } from "@/components/Publication";
+export const metadata = landingPageMetadata({
+  path: "/",
+  title: "Gwinnett County Food, Events & Guides",
+  description: "Plan your weekend in Gwinnett County, Georgia. Find restaurants locals recommend, browse upcoming events, and check school dates and library programs.",
+  socialTitle: "What’s good in Gwinnett? Ask the locals.",
+  socialDescription: "See where locals go for tacos, find a library event for the kids, and catch up on what’s changing around the county.",
+  image: "/social/homepage-late-fall.jpg",
+  imageAlt: "All Things Gwinnett above a pixel-art town square at dusk, with neighbors outside a taco stand.",
+});
+
 export const revalidate = 60;
 export default async function HomePage() {
   const { stories, settings } = await getPublication();
