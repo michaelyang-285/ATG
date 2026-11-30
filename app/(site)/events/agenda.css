@@ -33,6 +33,7 @@
 .agenda-event { display:grid; grid-template-columns:5.2rem 1fr; align-items:baseline; gap:.3rem .65rem; border-top:1px solid #d0d9d2; padding:.8rem .2rem; }
 .agenda-time { color:#254b38; font-weight:700; font-size:.96rem; font-variant-numeric:tabular-nums; }
 .agenda-time time { display:block; }
+.agenda-photo { float:right; width:clamp(3.5rem,9vw,5rem); height:auto; border-radius:.3rem; margin:0 0 .25rem .5rem; }
 .agenda-event-copy > a { font-weight:700; font-size:1.08rem; line-height:1.25; text-decoration:underline; text-underline-offset:.15em; }
 .agenda-event-copy p { color:#4c554e; font-size:.95rem; margin-top:.25rem; }
 .agenda-price { grid-column:2; font-size:.9rem; font-weight:700; }

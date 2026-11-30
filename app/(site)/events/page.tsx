@@ -1,5 +1,7 @@
 import { landingPageMetadata } from "@/lib/landing-page-metadata";
 import Link from "next/link";
+import Image from "next/image";
+import { imageUrl } from "@/lib/publication";
 import { shortPrice } from "@/lib/home-weekend";
 import { weekend } from "@/lib/weekend";
 import { arrangeCalendar } from "@/lib/calendar-runs";
@@ -37,15 +39,16 @@ function matchesAudience(e:EventOccurrence, audience:string) {
   return audience==="All ages" && all;
 }
 
-type AgendaEvent = EventOccurrence & { sessions?: EventOccurrence[]; multiple?: boolean };
+type AgendaEvent = EventOccurrence & { sessions?: EventOccurrence[]; showPhoto?: boolean };
 function EventRow({e,day,showDate=false}:{e:AgendaEvent;day:string;showDate?:boolean}) {
   const continued = e.day < day;
   const end = e.endsAt && localClock(e.endsAt).slice(0,10);
   const price = shortPrice(e);
+  const photo = e.showPhoto && imageUrl(e.image,320,240);
   return <li className="agenda-event">
       <div className="agenda-time">{showDate && <time dateTime={day}>{label(day,{month:"short",day:"numeric",year:"numeric"})}</time>}
         {continued ? "See hours" : <time dateTime={e.startsAt}>{clock.format(new Date(e.startsAt))}</time>}</div>
-      <div className="agenda-event-copy"><Link href={occurrencePath(e)} prefetch={false}>{e.title}</Link>
+      <div className="agenda-event-copy">{photo && <Image className="agenda-photo" src={photo} width={80} height={60} alt={e.image?.alt || ""}/>}<Link href={occurrencePath(e)} prefetch={false}>{e.title}</Link>
         <p>{[e.venue,cityOf(e)].filter(Boolean).join(" · ")}{end && end > day && " · Through " + label(end,{month:"short",day:"numeric"})}</p></div>
       {price && <span className="agenda-price">{price}</span>}
       {e.sessions && e.sessions.length>1 && <details className="agenda-sessions"><summary>View dates ({e.sessions.length})</summary>
@@ -70,13 +73,12 @@ function searchEvents(events:AgendaEvent[], query:string) {
     const group=groups.get(e._id);
     if (group) {
       group.event.sessions=[...(group.event.sessions || [{...group.event}]),...(e.sessions || [e])];
-      group.event.multiple=true;
     } else groups.set(e._id,{event:{...e},score});
   }
   return Array.from(groups.values()).sort((a,b)=>b.score-a.score || a.event.startsAt.localeCompare(b.event.startsAt)).map(row=>row.event);
 }
 
-function DatedList({events,from}:{events:AgendaEvent[];from:string}) {
+function DatedList({events,from,singleDay=false}:{events:AgendaEvent[];from:string;singleDay?:boolean}) {
   const days=new Map<string,AgendaEvent[]>();
   for(const e of events){
     const day=e.day<from?from:e.day;
@@ -84,7 +86,7 @@ function DatedList({events,from}:{events:AgendaEvent[];from:string}) {
     if(rows) rows.push(e); else days.set(day,[e]);
   }
   return <>{Array.from(days,([day,rows])=><div className="agenda-day" key={day}>
-    <h3><time dateTime={day}>{label(day,{weekday:"long",month:"long",day:"numeric"})}</time></h3>
+    {!singleDay && <h3><time dateTime={day}>{label(day,{weekday:"long",month:"long",day:"numeric"})}</time></h3>}
     <ul>{rows.map(e=><EventRow key={e._id+e.startsAt} e={e} day={day}/>)}</ul></div>)}</>;
 }
 
@@ -119,7 +121,15 @@ export default async function Page({searchParams:q}:{searchParams:{q?:string;cit
     if (grouped.length) dated.push({...grouped[0], sessions:grouped});
   }
   dated.sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt));
-  const periods=shortRange?[{title:date ? "Events on "+label(date,{month:"long",day:"numeric"}) : "This weekend",rows:dated}]:[
+  const photoIds = new Set<string>();
+  for (let index = 0; !query && index < dated.length && photoIds.size < 2; index++) {
+    const e = dated[index];
+    if (e.day >= friday && e.day <= sunday && e.image?.asset && !photoIds.has(e._id)) {
+      dated[index] = {...e, showPhoto:true};
+      photoIds.add(e._id);
+    }
+  }
+  const periods=shortRange?[{title:date ? "Events on "+label(date,{weekday:"short",month:"long",day:"numeric"}) : "This weekend",rows:dated}]:[
     {title:"This week",rows:dated.filter(e=>e.day<=saturday)},
     {title:"Next week",rows:dated.filter(e=>e.day>saturday&&e.day<=nextEnd)}];
   const months=new Map<string,AgendaEvent[]>();
@@ -135,7 +145,7 @@ export default async function Page({searchParams:q}:{searchParams:{q?:string;cit
       <nav className="agenda-related" aria-label="More calendars"><strong>More calendars</strong><Link href="/events/gwinnett-libraries">Gwinnett library events</Link><Link href="/events/gcps">GCPS school calendar</Link><Link href="/events/pokemon">Pokémon events</Link></nav>
     </aside><div className="agenda-results">
     {(query || !dated.length) ? <section className="agenda-day"><h2>{query ? "Search results for “"+query+"”" : periods[0].title}</h2>{results.length ? <ul>{results.map(e=><EventRow key={e._id} e={e} day={e.day < from ? from : e.day} showDate/>)}</ul> : <p>No matching events. <Link className="text-link" href="/events">Clear filters</Link></p>}</section> : <>
-      {periods.map(p=><section key={p.title}><h2>{p.title}</h2>{p.rows.length?<DatedList events={p.rows} from={from}/>:<p>No events listed for this week.</p>}</section>)}
+      {periods.map(p=><section key={p.title}><h2>{p.title}</h2>{p.rows.length?<DatedList events={p.rows} from={from} singleDay={Boolean(date)}/>:<p>No events listed for this week.</p>}</section>)}
       {!shortRange && months.size>0 && <section><h2>Looking ahead</h2>{Array.from(months,([month,events])=><details className="agenda-month" key={month}><summary>{label(month+"-01",{month:"long",year:"numeric"})} ({events.length})</summary><DatedList events={events} from={from}/></details>)}</section>}
     </>}
     </div></div>
