@@ -110,7 +110,7 @@ export default function SectionFront({ section, stories, businesses, filtered }:
     </div>
     {section === "things-to-do" && <CalendarHighlights sectionFront />}
     <aside className="sf-community"><div><h2>{desk.community}</h2><p>{desk.prompt}</p></div>
-      <a href={facebookGroup} target="_blank" rel="noopener noreferrer">Join {group.memberCountDisplay} neighbors <DirectionIcon external /></a>
+      <a href={facebookGroup} target="_blank" rel="noopener noreferrer">Join {group.memberCountDisplay} members <DirectionIcon external /></a>
     </aside>
   </main>;
 }
