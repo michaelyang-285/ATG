@@ -9,6 +9,8 @@ import { directoryThumbnail } from "@/lib/directory/thumbnail";
 import OperatingHoursFields from "./OperatingHoursFields";
 import { dealPromotions } from "@/lib/directory/promotions";
 import DirectoryUpgradeNotice from "./DirectoryUpgradeNotice";
+import AtgVerified from "./AtgVerified";
+import { canUpgradeDirectoryListing, hasActiveDirectoryPlan } from "@/lib/directory/paid-status";
 import ListingPreview from "./ListingPreview";
 import { defaultWeek, isWeek, hoursError, type DayHours } from "@/lib/directory/hours";
 import MySubmissions from "./MySubmissions";
@@ -357,7 +359,13 @@ export default function OwnerDashboard() {
   }
   async function openCheckout(id: string) {
     setCheckout({id});
-    const {url} = await api("checkout", {id});
+    const {url, completed} = await api("checkout", {id});
+    if (completed) {
+      setCheckout(null);
+      await refresh();
+      setMsg("This listing already has an active paid plan.");
+      return;
+    }
     if (!url) throw Error("Stripe Checkout couldn’t open. Please try again.");
     setCheckout({id, url});
     try {
@@ -369,7 +377,7 @@ export default function OwnerDashboard() {
   }
 
   const editing = rows.find(row=>row.id===form?.id);
-  const premium = Date.parse(editing?.premium_until || "") > Date.now();
+  const premium = hasActiveDirectoryPlan(editing?.premium_until);
   const paidSignup=!premium && form?.tier==="paid" && (!form.id || editing?.status==="unpaid");
   const media = premium || editing?.legacy || paidSignup;
   const descriptionCount = descriptionLength(form?.summary || "");
@@ -486,7 +494,7 @@ export default function OwnerDashboard() {
             <section id="deals" className="owner-submissions-section" aria-labelledby="member-deals">
               <div className="owner-section-heading"><h3 id="member-deals">Deals</h3><a className="text-link" href="/deals">Browse Gwinnett Deals</a></div>
               <DirectoryUpgradeNotice listings={rows} busy={busy} onUpgrade={id=>run(()=>openCheckout(id))}/>
-              {rows.filter(r => !r.deletion_due_at && Date.parse(r.premium_until || "") > Date.now()).map(r =>
+              {rows.filter(r => !r.deletion_due_at && hasActiveDirectoryPlan(r.premium_until)).map(r =>
                 r.contact.onboarding ? <div key={r.id}><p>Finish your listing for {r.draft.name} to create your first deal.</p><button onClick={()=>edit(r)}>Finish your listing</button></div> :
                 <MemberDeal key={r.id + "-" + r.revision} row={r} uploadImage={async file => {
                     const {display} = await prepareDirectoryImage(file,"deal");
@@ -514,8 +522,8 @@ export default function OwnerDashboard() {
               </article>)}
               {rows.map((r) => (
                 <article key={r.id}>
-                  <OwnerListingHeading data={r.draft} href={r.profilePath} status={r.contact.onboarding ? "Listing in progress" : labels[r.status]} />
-                  {!r.contact.onboarding && r.status==="unpaid" && r.contact.tier==="paid" && <button disabled={busy} onClick={()=>run(()=>openCheckout(r.id))}>Continue paid signup · $12/year</button>}
+                  <OwnerListingHeading data={r.draft} href={r.profilePath} verified={!!r.profilePath && hasActiveDirectoryPlan(r.premium_until)} status={r.contact.onboarding ? "Listing in progress" : labels[r.status]} />
+                  {!r.contact.onboarding && r.status==="unpaid" && r.contact.tier==="paid" && !hasActiveDirectoryPlan(r.premium_until) && <button disabled={busy} onClick={()=>run(()=>openCheckout(r.id))}>Continue paid signup · $12/year</button>}
                   {!r.contact.onboarding && r.status==="unpaid"&&<Completion completed={sections.length+1}/>}
                   {r.billing && r.premium_until && <p>Paid listing through {new Date(r.premium_until).toLocaleDateString("en-US")}</p>}
                   {r.billing && <button disabled={busy} onClick={()=>run(()=>openCheckout(r.id))}>Manage billing</button>}
@@ -530,8 +538,8 @@ export default function OwnerDashboard() {
                       <>
                         <div className="owner-listing-links">
                           {r.profilePath && <a className="button button-orange" href={r.profilePath}>View public profile</a>}
-                          <button onClick={() => edit(r)}>{r.contact.onboarding ? Date.parse(r.premium_until || "")>Date.now() ? "Finish your listing" : "Continue to checkout" : "Edit listing"}</button>
-                          {r.profilePath && !r.billing && (
+                          <button onClick={() => edit(r)}>{r.contact.onboarding ? hasActiveDirectoryPlan(r.premium_until) ? "Finish your listing" : "Continue to checkout" : "Edit listing"}</button>
+                          {canUpgradeDirectoryListing(r) && (
                             <button disabled={busy} onClick={() => run(() => openCheckout(r.id))}>Upgrade · $12/year</button>
                           )}
                         </div>
@@ -766,12 +774,15 @@ export default function OwnerDashboard() {
     </>
   );
 }
-function OwnerListingHeading({data, href, status}: {data: Partial<Draft>; href?: string | null; status?: string}) {
+function OwnerListingHeading({data, href, status, verified = false}: {data: Partial<Draft>; href?: string | null; status?: string; verified?: boolean}) {
   const name = data.name || "New listing";
   return <header className="owner-listing-heading">
     {data.logo && <img src={data.logo} alt="" width={56} height={56} />}
     <div>
-      <h4 className="text-lg font-bold leading-tight">{href ? <a href={href}>{name}</a> : name}</h4>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <h4 className="text-lg font-bold leading-tight">{href ? <a href={href}>{name}</a> : name}</h4>
+        {verified && <AtgVerified />}
+      </div>
       {status && <p>{status}</p>}
     </div>
   </header>;

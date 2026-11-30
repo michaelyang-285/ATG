@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { hasActiveDirectoryPlan } from "@/lib/directory/paid-status";
 import { syncDirectorySubscription } from "@/lib/directory/subscription";
 import { db, owner, human, respond, Failure } from "@/lib/directory/server";
 
@@ -12,7 +13,7 @@ export function GET(req: Request) {
       .eq("id", new URL(req.url).searchParams.get("id"))
       .single();
     if (error) throw new Failure(404, "Listing unavailable.");
-    if (Date.parse(data.premium_until) > Date.now()) return { completed: true };
+    if (hasActiveDirectoryPlan(data.premium_until)) return { completed: true };
     if (!data.checkout_session) return { completed: false };
 
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
@@ -37,16 +38,19 @@ export function POST(req: Request) {
     const table = db().from("directory_entries");
     const { data, error } = await table
       .select(
-        "id,published,billing_customer,subscription_id,checkout_attempt,checkout_session,deletion_due_at,status,contact",
+        "id,published,premium_until,billing_customer,subscription_id,checkout_attempt,checkout_session,deletion_due_at,status,contact",
       )
       .eq("id", id)
       .eq("owner_id", user.id)
       .single();
     if (error || !data)
       throw new Failure(409, "Your listing must be approved before upgrading.");
+    const managesSubscription = !!(data.subscription_id && data.billing_customer);
+    if (hasActiveDirectoryPlan(data.premium_until) && !managesSubscription)
+      return { completed: true };
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
     const home = new URL("/account", process.env.DIRECTORY_SITE_URL!).href;
-    if (data.subscription_id && data.billing_customer) {
+    if (managesSubscription) {
       return stripe.billingPortal.sessions
         .create({
           customer: data.billing_customer,

@@ -1,14 +1,15 @@
 "use client";
 import {useState} from "react";
 import Link from "next/link";
+import { canUpgradeDirectoryListing, hasActiveDirectoryPlan } from "@/lib/directory/paid-status";
 import { dealPromotions } from "@/lib/directory/promotions";
 
 type Listing = {id:string; draft:{name?:string}; billing:boolean; profilePath?:string|null; deletion_due_at:string|null; premium_until:string|null};
 export default function DirectoryUpgradeNotice({listings,busy,onUpgrade}:{listings:Listing[];busy:boolean;onUpgrade:(id:string)=>void}) {
   const [choice,setChoice]=useState("");
-  const available=listings.filter(row=>row.profilePath && !row.deletion_due_at && !row.billing && !(Date.parse(row.premium_until || "")>Date.now()));
+  const available=listings.filter(canUpgradeDirectoryListing);
   const active = listings.filter(row => !row.deletion_due_at);
-  if (!available.length && active.some(row => Date.parse(row.premium_until || "") > Date.now())) return null;
+  if (!available.length && active.some(row => hasActiveDirectoryPlan(row.premium_until))) return null;
   const selected=available.find(row=>row.id===choice) || available[0];
   return <aside className="directory-upgrade-note" aria-labelledby="upgrade-notice-title">
     <h3 id="upgrade-notice-title">Have a deal for Gwinnett?</h3>
