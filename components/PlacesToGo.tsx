@@ -17,7 +17,7 @@ const outings = [
     image: "/images/outings/southeastern-railway-museum.jpg", alt: "Rail cars and the museum buildings in Duluth",
     credit: "Clifflandis", file: "2023-05-14_Southeastern_Railway_Museum_external_view.jpg", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
     description: "See full-size locomotives and passenger cars on Buford Highway. If a train ride is the draw for your kids, check the departure times before you go.",
-    action: "Museum hours and train rides",
+    action: "Hours and train rides",
     href: "https://www.train-museum.org/",
   },
   {
@@ -34,7 +34,7 @@ const outings = [
 export default function PlacesToGo() {
   return <section id="places-to-go"><h2>Places to go in Gwinnett</h2>
     <ul className="sf-outings">{outings.map(p => <li key={p.href}>
-      <Image src={p.image} alt={p.alt} width={600} height={400} sizes="(max-width:700px) 100vw, 260px" />
+      <Image src={p.image} alt={p.alt} width={600} height={400} sizes="(max-width:950px) 23vw, 260px" />
       <h3>{p.name}</h3><small>{p.city}</small><p>{p.description}</p>
       <a className="sf-action" href={p.href} target="_blank" rel="noopener noreferrer">{p.action} <DirectionIcon external /></a>
     </li>)}</ul>
