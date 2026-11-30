@@ -28,6 +28,7 @@ export type Story = {
   location?: string;
   publishedAt?: string;
   homepageThrough?: string;
+  relatedDirectoryListings?: string[];
   updatedAt?: string;
   image?: any;
   categories?: { title: string; slug: string }[];
@@ -35,6 +36,7 @@ export type Story = {
   body?: any[];
 };
 export type Business = {
+  profileSlug?: string;
   branch?: import("./directory/branch").Branch;
   premium?:boolean;
   deal?:import("./directory/deal").DirectoryDeal;
@@ -81,7 +83,7 @@ export const getPublication = cache(async () => {
     events: LocalEvent[];
   }>(
     `{
-    "stories": *[${PUBLISHED}] | order(publishedAt desc)[0...100]{${STORY_FIELDS}},
+    "stories": *[${PUBLISHED}] | order(publishedAt desc)[0...100]{${STORY_FIELDS},relatedDirectoryListings},
     "settings": *[_type == "siteSettings"][0]{newsletterUrl,featuredPost->{${STORY_FIELDS},hideFromSearch},sidebarPosts[]->{${STORY_FIELDS},hideFromSearch},featuredGuides[]->{${STORY_FIELDS},hideFromSearch}},
     "businesses": *[_type == "business" && defined(slug.current)] | order(name asc)[0...100]{${BUSINESS_FIELDS}},
     "events": *[_type == "event" && defined(slug.current) && coalesce(endsAt,startsAt) >= now()] | order(startsAt asc)[0...50]{_id,title,"slug":slug.current,startsAt,endsAt,venue,neighborhood,summary,priceLabel,url}

@@ -3,10 +3,10 @@ import {publication,type Business} from "../publication";
 import {directoryPublic} from "./public";
 import {groupsFor,landings} from "./browse-groups";
 
-type Entry = Pick<Business,"slug"|"category"|"categories">;
+type Entry = Pick<Business,"slug"|"category"|"categories"|"address"|"neighborhood">;
 export const categoryInventory = cache(async () => {
   const [editorial,members] = await Promise.all([
-    publication.fetch<Entry[]>('*[_type=="business" && defined(slug.current)]{"slug":slug.current,category,categories}',{}, {next:{revalidate:60}}),
+    publication.fetch<Entry[]>('*[_type=="business" && defined(slug.current)]{"slug":slug.current,category,categories,address,neighborhood}',{}, {next:{revalidate:60}}),
     directoryPublic()
   ]);
   const listings: Entry[] = [...editorial,...members];

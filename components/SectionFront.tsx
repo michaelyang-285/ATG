@@ -1,5 +1,7 @@
 import ListingLogo from "@/components/ListingLogo";
 import Link from "next/link";
+import { branchName, publicAddress } from "@/lib/directory/branch";
+import { food, groupsFor, groupUrl } from "@/lib/directory/browse-groups";
 import { facebookGroup } from "@/lib/gwinnett";
 import group from "@/lib/facebook-group.json";
 import { formatDate, isGuide, storyHref, type Business, type Story } from "@/lib/publication";
@@ -59,32 +61,44 @@ function Feature({ story }: { story: Story }) {
 
 function MoreStories({ stories, heading }: { stories: Story[]; heading: string }) {
   if (!stories.length) return null;
-  return <section><h2>{heading}</h2><ul className="sf-stories">
-    {stories.map(story => <li key={story._id}>
+  const renderStories = (items: Story[]) => <ul className="sf-stories">
+    {items.map(story => <li key={story._id}>
       {story.image?.asset && <div className="sf-thumb"><StoryImage story={story} /></div>}
       <div><h3><Link href={storyHref(story)}>{story.title}</Link></h3>
         {story.publishedAt && <time dateTime={story.publishedAt}>{formatDate(story.publishedAt)}</time>}
         {story.excerpt && <p>{story.excerpt}</p>}</div>
     </li>)}
-  </ul></section>;
+  </ul>;
+  return <section aria-label={heading}>
+    {stories.length > 1 && <h2>{heading}</h2>}
+    {renderStories(stories.slice(0, 3))}
+    {stories.length > 3 && <details className="sf-archive"><summary>See all stories</summary>{renderStories(stories.slice(3))}</details>}
+  </section>;
 }
 
-function FoodListings({ businesses }: { businesses: Business[] }) {
-  const seen = new Set<string>();
-  const food = businesses.filter(b => {
-    if (b.category !== "Food" || seen.has(b.name)) return false;
-    seen.add(b.name);
-    return true;
+function FoodListings({ businesses, lead }: { businesses: Business[]; lead?: Story }) {
+  const places = businesses.filter(b => groupsFor(b).has(food));
+  if (!places.length) return null;
+  const byKey = new Map<string, Business>();
+  for (const b of businesses) {
+    byKey.set(b.profileSlug ? "local:"+b._id : "sanity:"+b._id, b);
+  }
+  const linked = Array.from(new Set(lead?.relatedDirectoryListings || [])).flatMap(id => {
+    const b = byKey.get(id);
+    return b ? [b] : [];
   });
-  const market = food.find(b => /market|grocer/i.test(b.name));
-  const picks = market ? [market, ...food.filter(b => b !== market)].slice(0, 4) : food.slice(0, 4);
-  if (!picks.length) return null;
-  return <section><h2>Restaurants &amp; markets</h2>
+  const picks = (linked.length ? linked : places).slice(0, 4);
+  return <section className="sf-places"><h2>{linked.length ? (lead && isGuide(lead) ? "Places in this guide" : "Places in this story") : "Restaurants & markets"}</h2>
     <ul className="sf-listings">{picks.map(b => <li key={b._id}>
       <Link href={'/directory/' + encodeURIComponent(b.slug)}>
         <ListingLogo src={b.logo} size={54} loading="lazy" />
-        <span><strong>{b.name}</strong>{(b.branch?.label || b.neighborhood) && <small>{b.branch?.label || b.neighborhood}</small>}</span><DirectionIcon />
-      </Link></li>)}</ul></section>;
+        <span><strong>{branchName(b)}</strong>
+          <small>{publicAddress(b.address)?.city || b.neighborhood}</small>
+          {b.summary && <span className="sf-place-detail">{b.summary.split(/(?<=[.!?])\s+/)[0]}</span>}
+        </span><DirectionIcon />
+      </Link></li>)}</ul>
+    <Link className="sf-action" href={groupUrl(food)}>Browse all {places.length} food listings <DirectionIcon /></Link>
+  </section>;
 }
 
 export default function SectionFront({ section, stories, businesses, filtered }: {
@@ -92,16 +106,22 @@ export default function SectionFront({ section, stories, businesses, filtered }:
 }) {
   const desk = sections[section];
   const [lead, ...more] = stories;
+  const feature = lead ? <Feature story={lead} /> : <div className="sf-empty">
+    <h2>{filtered ? "No stories match this selection." : "The first stories are on their way."}</h2>
+    {filtered && <Link className="sf-action" href={'/' + section}>Clear story filters <DirectionIcon /></Link>}
+  </div>;
   return <main id="main" className="site-width section-front" data-section={section}>
     <header className="sf-mast"><h1>{desk.title}</h1><p>{desk.deck}</p></header>
-    {lead ? <Feature story={lead} /> : <div className="sf-empty">
-      <h2>{filtered ? "No stories match this selection." : "The first stories are on their way."}</h2>
-      {filtered && <Link className="sf-action" href={'/' + section}>Clear story filters <DirectionIcon /></Link>}
-    </div>}
+    {section === "food-drink" ? feature :
+      <div className="sf-lead-pair">
+        {section === "local-life" && feature}
+        <SectionAgenda section={section} />
+        {section === "things-to-do" && feature}
+      </div>}
     <div className="sf-columns">
       <div className="sf-feed">
+        {section === "food-drink" && <FoodListings businesses={businesses} lead={lead} />}
         <MoreStories stories={more} heading={desk.more} />
-        {section === "food-drink" ? <FoodListings businesses={businesses} /> : <SectionAgenda section={section} />}
         {section === "things-to-do" && <PlacesToGo />}
       </div>
       <nav className="sf-links" aria-label={desk.explore}><h2>{desk.explore}</h2>

@@ -9,7 +9,7 @@ const clock = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric"
 
 export function shortPrice(event: EventOccurrence) {
   const label = (event.priceLabel || "").trim();
-  if (event.cost === "free" || /^free$/i.test(label)) return "Free";
+  if (event.cost === "free" || (event.cost !== "paid" && (event.price === 0 || /^(free|\$0(?:\.00)?)$/i.test(label)))) return "Free";
   if (label) {
     if (label.length <= 24) return label;
     const adult = label.match(/\badults?\s*:?\s*(\$\d+(?:\.\d{2})?)/i);
