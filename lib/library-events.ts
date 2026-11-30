@@ -1,5 +1,10 @@
 import { localClock, shift } from "./event-time";
 
+import baseline from "./library-calendar-baseline.json";
+
+const savedSessions = new Map(baseline.sessions.map(row => [row.id, row]));
+const canceledStarts: Record<string, string> = baseline.canceled;
+
 export const libraryPath = "/events/gwinnett-libraries";
 export const libraryCalendar = "https://gwinnettpl.libnet.info/events";
 const host = "https://gwinnettpl.libnet.info";
@@ -19,8 +24,16 @@ async function source(url: string) {
   return r.text();
 }
 export async function libraryFeed() {
-  const xml = await source(feed);
-  if (!xml.includes("</channel>")) throw new Error("Incomplete library feed");
+  const today = localClock(Date.now()).slice(0, 10);
+  const saved = baseline.sessions.filter(row => row.start.slice(0, 10) >= today);
+  let xml = "";
+  try {
+    const response = await source(feed);
+    if (!response.includes("</channel>")) throw new Error("Incomplete library feed");
+    xml = response;
+  } catch (error) {
+    if (!saved.length) throw error;
+  }
   const events = Array.from(xml.matchAll(/<item>([\s\S]*?)<\/item>/g)).flatMap(([,item]) => {
     const url = field(item,"link");
     const id = url.match(/^https:\/\/gwinnettpl\.libnet\.info\/event\/(\d+)$/)?.[1];
@@ -31,7 +44,16 @@ export async function libraryFeed() {
     const time = field(item,"description").match(/\b\d{1,2}:\d{2}[ap]m\s*-\s*\d{1,2}:\d{2}[ap]m/i)?.[0];
     return [{ id, url, start, day:start.slice(0,10), time:time || start.slice(11), title:field(item,"title"), description:field(item,"content:encoded") }];
   });
-  return { events: events.sort((a,b)=>a.start.localeCompare(b.start)), updated: field(xml.split("<item>")[0],"lastBuildDate") };
+  // Keep the last reconciled sessions when the RSS horizon contracts.
+  // Live records replace saved sessions by official ID, including moves.
+  const byId = new Map(saved.map(row => [row.id, {
+    id: row.id, title: row.title, start: row.start, time: row.time,
+    day: row.start.slice(0, 10), url: host + "/event/" + row.id, description: "",
+  }]));
+  for (const event of events) {
+    if (canceledStarts[event.id] !== event.start) byId.set(event.id, event);
+  }
+  return { events: Array.from(byId.values()).sort((a,b)=>a.start.localeCompare(b.start)), updated: field(xml.split("<item>")[0],"lastBuildDate") };
 }
 export type Listing = Awaited<ReturnType<typeof libraryFeed>>["events"][number];
 export async function enrich(event: Listing) {
@@ -46,6 +68,11 @@ export async function enrich(event: Listing) {
       if (/maps\.google\.com/.test(href) && /\d.*\w/.test(label) && !address) address = label;
     }
   } catch { /* Keep the official event link available during a detail-page outage. */ }
+  const saved = savedSessions.get(event.id);
+  if (saved && saved.start === event.start) {
+    if (!branch) branch = saved.branch;
+    if (!ages.length) ages.push(...saved.ages);
+  }
   const tags = new Set<string>();
   for (const age of ages) {
     if (/\b(kids|children|tweens|preschool|baby|toddlers?)\b/i.test(age) || Number(age.match(/ages?\s+(\d+)/i)?.[1] ?? 99) < 13) tags.add("Kids");
