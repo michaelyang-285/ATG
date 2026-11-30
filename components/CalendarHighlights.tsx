@@ -21,8 +21,18 @@ export default async function CalendarHighlights({ sectionFront = false }: { sec
     {label:"Gwinnett library events",url:libraryPath,event:program && {title:program.title,when:dateLabel(program.day),url:libraryEventPath(program)}},
     {label:"Pokémon events",url:"/events/pokemon",event:game && {title:game.title,when:dateLabel(game.day),url:occurrencePath(game)}}
   ];
-  return <section className={sectionFront ? "sf-calendars" : styles.section}><h2>School, library &amp; Pokémon calendars</h2>
-    <div className={sectionFront ? "sf-calendar-grid" : styles.grid}>{cards.map(card=><article key={card.url}>
+  if (!sectionFront) return <section className={styles.section} aria-labelledby="home-calendars-title">
+    <h2 id="home-calendars-title">School, library &amp; Pokémon calendars</h2>
+    <div className={styles.grid}>{cards.map((card, index) => <article key={card.url}>
+      <span className={styles.art} style={{backgroundPositionX: ["0%", "50%", "100%"][index]}} aria-hidden="true" />
+      <div><h3><Link className={styles.calendarLink} href={card.url}>{card.label}</Link></h3>
+        {card.event && <p><small>{card.event.when}</small>{card.event.url === card.url ? card.event.title :
+          <Link className={styles.eventLink} href={card.event.url}>{card.event.title}</Link>}</p>}
+      </div>
+    </article>)}</div>
+  </section>;
+  return <section className="sf-calendars"><h2>School, library &amp; Pokémon calendars</h2>
+    <div className="sf-calendar-grid">{cards.map(card=><article key={card.url}>
       <h3><Link href={card.url}>{card.label}</Link></h3>
       {card.event && <p><small>{card.event.when}</small><Link href={card.event.url}>{card.event.title}</Link></p>}
     </article>)}</div>

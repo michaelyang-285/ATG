@@ -8,6 +8,20 @@ export type NavItem = {
   href: string;
   children: { label: string; href: string }[];
 };
+function SearchIcon() {
+  return (<svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        aria-hidden="true"
+      >
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m16 16 5 5" />
+      </svg>);
+}
 const Search = ({ id }: { id: string }) => (
   <form action="/search" role="search" className="site-search">
     <label className="sr-only" htmlFor={id}>
@@ -21,22 +35,13 @@ const Search = ({ id }: { id: string }) => (
       maxLength={100}
     />
     <button aria-label="Search" type="submit">
-      <svg
-        viewBox="0 0 24 24"
-        width="20"
-        height="20"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        aria-hidden="true"
-      >
-        <circle cx="10.5" cy="10.5" r="6.5" />
-        <path d="m16 16 5 5" />
-      </svg>
+      <SearchIcon />
     </button>
   </form>
 );
 export default function SiteHeader({ items }: { items: NavItem[] }) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchTrigger = useRef<HTMLButtonElement>(null);
   const [menu, setMenu] = useState(false),
     [expanded, setExpanded] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null),
@@ -52,9 +57,13 @@ export default function SiteHeader({ items }: { items: NavItem[] }) {
     });
     return () => data.subscription.unsubscribe();
   }, []);
+  useEffect(() => {
+    if (searchOpen) header.current?.querySelector<HTMLInputElement>("#header-search")?.focus();
+  }, [searchOpen]);
   const pathname = usePathname();
   useEffect(() => {
     setMenu(false);
+    setSearchOpen(false);
     setExpanded(null);
   }, [pathname]);
   useEffect(() => {
@@ -71,13 +80,17 @@ export default function SiteHeader({ items }: { items: NavItem[] }) {
   }, [menu]);
   useEffect(() => {
     const close = (e: MouseEvent) => {
-      if (!header.current?.contains(e.target as Node)) setExpanded(null);
+      if (!header.current?.contains(e.target as Node)) {
+        setExpanded(null);
+        setSearchOpen(false);
+      }
     };
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);
   }, []);
   const collapse = () => {
     setMenu(false);
+    setSearchOpen(false);
     setExpanded(null);
   };
   const accountLinks = signedIn === null ? null : signedIn ? (
@@ -94,6 +107,10 @@ export default function SiteHeader({ items }: { items: NavItem[] }) {
       ref={header}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
+          if (searchOpen) {
+            setSearchOpen(false);
+            searchTrigger.current?.focus();
+          }
           setExpanded(null);
           (e.target as HTMLElement)
             .closest(".nav-group")
@@ -116,16 +133,21 @@ export default function SiteHeader({ items }: { items: NavItem[] }) {
           />
         </Link>
         <div className="desktop-tools">
-          <div style={{display:"flex", gap:"1rem", whiteSpace:"nowrap"}}>{accountLinks}</div>
+          <Link className="header-account" href={signedIn ? "/account" : "/account?mode=signin"}>Account</Link>
           <Search id="desktop-search" />
           <Link className="button button-orange" href="/newsletter">
             Get the newsletter
           </Link>
         </div>
+        <div className="mobile-header-actions">
+          <button className="header-search-trigger" ref={searchTrigger} aria-label="Search the site"
+            aria-expanded={searchOpen} aria-controls="header-search-panel" onClick={() => setSearchOpen(!searchOpen)}>
+            <SearchIcon />
+          </button>
         <button
           className="menu-trigger"
           ref={trigger}
-          onClick={() => setMenu(true)}
+          onClick={() => { setSearchOpen(false); setMenu(true); }}
           aria-haspopup="dialog"
           aria-expanded={menu}
         >
@@ -142,6 +164,10 @@ export default function SiteHeader({ items }: { items: NavItem[] }) {
             <path d="M3 6h18M3 12h18M3 18h18" />
           </svg>
         </button>
+        </div>
+      </div>
+      <div className="header-search-panel" id="header-search-panel" hidden={!searchOpen}>
+        <Search id="header-search" />
       </div>
       <nav aria-label="Main navigation" className="site-width desktop-nav">
         {items.map((item, i) => (

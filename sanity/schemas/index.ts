@@ -178,6 +178,12 @@ export const schemaTypes = [
         type: "datetime",
         description: "Set this when new reporting changes the story, such as confirmed holiday hours. The article displays this time beside the byline.",
       }),
+      defineField({
+        name: "homepageThrough",
+        title: "Last day on the homepage",
+        type: "date",
+        description: "For seasonal stories, choose the final day to feature this post in Gwinnett. The story remains available in its section and at its original URL.",
+      }),
       defineField({ name: "estimatedReadingTime", type: "number" }),
       defineField({
         name: "hideFromSearch",
