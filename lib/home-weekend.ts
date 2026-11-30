@@ -50,16 +50,18 @@ export async function homeWeekend(friday: string, sunday: string) {
   ]);
   const days = [friday, shift(friday, 1), sunday].map(day => {
     const options: Candidate[] = [];
+    const ongoing: Candidate[] = [];
     for (const event of events) {
       const end = localClock(event.endsAt || event.startsAt).slice(0, 10);
       if (event.outsideGwinnett || event.day > day || end < day) continue;
-      options.push({ title: event.title, day, time: day === event.day ? clock.format(new Date(event.startsAt)) : "See hours",
+      const list = event.day === day ? options : ongoing;
+      list.push({ title: event.title, day, time: day === event.day ? clock.format(new Date(event.startsAt)) : "See hours",
         place: event.city || event.neighborhood || event.venue || "", price: shortPrice(event), href: occurrencePath(event) });
     }
     for (const entry of library?.events || []) {
       if (entry.day === day) options.push({ title: entry.title, day, time: entry.time, place: "", price: "", href: entry.url, library: entry });
     }
-    return options;
+    return [...options, ...ongoing];
   });
   return Promise.all(pickDays(days).map(async (event): Promise<Preview> => {
     if (!event.library) return event;

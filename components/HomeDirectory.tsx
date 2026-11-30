@@ -7,8 +7,11 @@ export default function HomeDirectory({ listings, today }: { listings: Business[
   const pool = listings.filter(b => b.slug && b.name);
   const offset = pool.length ? Math.floor(Date.parse(today) / 86400000) % pool.length : 0;
   const rotated = [...pool.slice(offset), ...pool.slice(0, offset)];
+  // Rotate businesses with their own logo first. New or smaller directories can
+  // still fill the row using the shared ATG fallback.
+  const ordered = [...rotated.filter(b => b.logo), ...rotated.filter(b => !b.logo)];
   const names = new Set<string>();
-  const picks = rotated.filter(b => {
+  const picks = ordered.filter(b => {
     const key = b.name.trim().toLowerCase();
     if (names.has(key)) return false;
     names.add(key);
