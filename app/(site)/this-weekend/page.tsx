@@ -34,7 +34,7 @@ export async function generateMetadata({
 }: {
   searchParams: { city?: string; free?: string; family?: string };
 }) {
-  const { friday, sunday, picks, intro } = await guide();
+  const { friday, sunday, intro } = await guide();
   const dates = dateFormat.formatRange(new Date(friday), new Date(sunday));
   const title = "Things to do in Gwinnett this weekend | " + dates;
   const description = intro
@@ -42,13 +42,9 @@ export async function generateMetadata({
     : "Find Friday, Saturday and Sunday plans in Gwinnett County for " +
       dates +
       ", including free events and family outings.";
-  const photo = picks[0]?.photo || {
-    src: "/social/things-to-do.jpg",
-    alt: "Things to do in Gwinnett County",
-  };
   const image = {
-    url: photo.src.startsWith("/") ? siteUrl + photo.src : photo.src,
-    alt: photo.alt,
+    url: siteUrl + "/social/this-weekend-in-gwinnett.jpg",
+    alt: "All Things Gwinnett’s This Weekend guide in pixel art, with a creekside trail, downtown shops and music on the town green.",
     width: 1200,
     height: 630,
   };
