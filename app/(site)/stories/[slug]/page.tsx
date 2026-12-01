@@ -1,4 +1,5 @@
 import {publisher} from "@/lib/publisher";
+import { mallGuideDatasets } from "@/lib/mall-guide-datasets";
 import { chartFigures, StoryDataChart } from "@/components/StoryDataChart";
 import { StoryFaq } from "@/components/StoryFaq";
 import SchoolsFeature from "@/components/schools/SchoolsFeature";
@@ -333,19 +334,11 @@ export default async function Page({ params }: { params: { slug: string } }) {
     };
   });
   if (mallGuide) {
-    const figures = [
-      ["chart-census","Decennial population of Gwinnett County","1990/2020","Residents","https://www.census.gov/quickfacts/fact/table/gwinnettcountygeorgia/PST040224"],
-      ["chart-land","Gwinnett Place Mall property acquisitions","2021/2025","Purchase price in millions of dollars","https://www.gwinnettcounty.com/government/departments/planning-development/economic-development/gwinnett-place-mall"],
-      ["chart-demand","Gwinnett annual housing demand by dwelling type","2020/2040","Forecast annual housing units","https://www.gwinnettcounty.com/documents/d/gwinnett-county/gwinnett_county_comprehensive_housing_study-pdf"],
-      ["chart-parking","Modeled public investment for the Global Villages","2022/2023","Estimated public investment in millions of dollars","https://www.gwinnettcounty.com/documents/d/gwinnett-county/gwinnett-place-mall-site-revitalization-strategy-pdf"],
-      ["moves-local","Previous residence of people living in ZCTA 30096","2020/2024","Share of population age one or older by residence one year earlier","https://censusreporter.org/profiles/86000US30096-30096/","ZIP Code Tabulation Area 30096, Georgia"],
-      ["moves-county-table","Annual net migration in Gwinnett County","2022-07-01/2025-07-01","Net domestic and net international migrants by year ending July 1","https://www.census.gov/data/tables/time-series/demo/popest/2020s-counties-total.html","Gwinnett County, Georgia"],
-    ];
-    for (const [id,name,period,variable,citation,geography] of figures) {
-      const figure = body.find(block=>block._key===id);
-      if (figure) datasets.push({ "@type":"Dataset", "@id":canonical+"#"+id, url:canonical+"#"+id,
-        name, description:figure.heading, temporalCoverage:period, variableMeasured:[variable], citation:[citation],
-        ...(geography && {spatialCoverage:{"@type":"Place",name:geography}}) });
+    for (const block of body) {
+      const metadata = mallGuideDatasets[block._key];
+      if (!metadata || block._type !== "callout") continue;
+      const url = canonical + "#" + block._key;
+      datasets.push({ "@type": "Dataset", "@id": url, url, ...metadata });
     }
   }
   const structured = {
