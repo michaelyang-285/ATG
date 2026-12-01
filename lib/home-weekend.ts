@@ -1,7 +1,6 @@
 import { calendar, occurrencePath, type EventOccurrence } from "./events";
 import { localClock, shift, zone } from "./event-time";
-import { enrich, libraryEventPath, libraryFeed, type Listing } from "./library-events";
-import { cities } from "./gwinnett";
+import { enrich, libraryEventPath, libraryFeed, libraryCity, type Listing } from "./library-events";
 
 type Preview = { title: string; day: string; time: string; place: string; price: string; href: string };
 type Candidate = Preview & { library?: Listing };
@@ -66,7 +65,7 @@ export async function homeWeekend(friday: string, sunday: string) {
   return Promise.all(pickDays(days).map(async (event): Promise<Preview> => {
     if (!event.library) return event;
     const program = await enrich(event.library);
-    const place = cities.find(city => (program.address || program.branch).toLowerCase().includes(city.toLowerCase()));
+    const place = libraryCity(program.address, program.branch);
     return { ...event, href: libraryEventPath(program), place: place || program.branch || "Gwinnett County Public Library" };
   }));
 }

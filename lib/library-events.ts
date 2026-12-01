@@ -1,4 +1,5 @@
 import { localClock, shift } from "./event-time";
+import { cities } from "./gwinnett";
 
 export const libraryPath = "/events/gwinnett-libraries";
 export const libraryCalendar = "https://gwinnettpl.libnet.info/events";
@@ -55,6 +56,31 @@ export async function enrich(event: Listing) {
   }
   return {...event,branch,address,ages,tags:Array.from(tags)};
 }
+// Match the mailing city immediately before the state and ZIP. A street such as
+// Buford Highway can name a different city from the branch it serves.
+export function libraryCity(address: string, branch: string) {
+  const locality = address.replace(/,?\s+(?:GA|Georgia)\b.*$/i, "").trim().replace(/,$/, "");
+  const city = cities.find(c => locality.toLowerCase() === c.toLowerCase() ||
+    locality.toLowerCase().endsWith(" " + c.toLowerCase()) || locality.toLowerCase().endsWith("," + c.toLowerCase()));
+  if (city) return city;
+  const name = branch.replace(/\s+branch$/i, "").trim();
+  const branchCities: Record<string,string> = {
+    "Buford-Sugar Hill":"Buford", "Centerville":"Snellville", "Collins Hill":"Lawrenceville",
+    "Five Forks":"Lawrenceville", "Hamilton Mill":"Dacula", "Lawrenceville Hooper-Renwick":"Lawrenceville", "Mountain Park":"Lilburn",
+  };
+  return branchCities[name] || cities.find(c => c.toLowerCase() === name.toLowerCase()) || "";
+}
+
+export function libraryProgramIsFree(event: Pick<Listing,"title"|"description">) {
+  const text = event.title + " " + event.description;
+  // GCPL's classes and general programming are free. Ticketed and special
+  // programs can have their own terms, so only identify recognized series or
+  // listings with an explicit admission statement.
+  if (/\$\s*\d|\b(?:fundraiser|fundraising|purchase required|ticketed|materials? fee|admission fee|paid admission)\b/i.test(text)) return false;
+  return /\b(?:free admission|free to attend|no cost to attend|free (?:event|program|class|workshop))\b/i.test(text)
+    || /^(?:early learning|learning labs|book club|culinary arts|stem|finance & budget|gaming)\s*[|:–-]/i.test(event.title);
+}
+
 export async function libraryAgenda() {
   const {events,updated} = await libraryFeed();
   const today = localClock(Date.now()).slice(0,10);
