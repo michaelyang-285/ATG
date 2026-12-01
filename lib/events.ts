@@ -12,7 +12,7 @@ export type EventRecord = LocalEvent & {
   cost?: string;
   price?: number;
   organizer?: string;
-  additionalSessions?: {startsAt:string; endsAt?:string}[];
+  additionalSessions?: {startsAt:string; endsAt?:string; ticketUrl?:string}[];
   pricingDetails?: string;
   registrationRequired?: boolean;
   weeklyUntil?: string;
@@ -24,9 +24,15 @@ export function eventDates(e: EventRecord) {
   if (!e.startsAt || !Number.isFinite(Date.parse(e.startsAt))) return [];
   const start = localClock(e.startsAt),
     day = start.slice(0, 10);
-  const dates = [{ ...e, day }];
+  const dates: (EventRecord & { day: string; show?: string })[] = [{ ...e, day }];
+  const seenDays = new Set([day]);
   for (const session of e.additionalSessions || []) {
-    dates.push({...e, startsAt:session.startsAt, endsAt:session.endsAt, day:localClock(session.startsAt).slice(0,10)});
+    if (!session.startsAt || !Number.isFinite(Date.parse(session.startsAt))) continue;
+    const local = localClock(session.startsAt);
+    const sessionDay = local.slice(0, 10);
+    const show = seenDays.has(sessionDay) ? local.slice(11).replace(':', '') : undefined;
+    dates.push({ ...e, startsAt: session.startsAt, endsAt: session.endsAt, ticketUrl: session.ticketUrl || e.ticketUrl, day: sessionDay, show });
+    seenDays.add(sessionDay);
   }
   const duration = e.endsAt ? Date.parse(e.endsAt) - Date.parse(e.startsAt) : 0;
   for (let i = 1; i <= 53 && e.weeklyUntil; i++) {
@@ -45,8 +51,8 @@ export function eventDates(e: EventRecord) {
   }
   return dates;
 }
-export function occurrencePath(e: { slug: string; day: string }) {
-  return "/events/" + encodeURIComponent(e.slug) + "?date=" + e.day;
+export function occurrencePath(e: { slug: string; day: string; show?: string }) {
+  return "/events/" + encodeURIComponent(e.slug) + "?date=" + e.day + (e.show ? "&show=" + encodeURIComponent(e.show) : "");
 }
 export async function calendar(from: string, to: string) {
   const events = await publication.fetch<EventRecord[]>(
