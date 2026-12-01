@@ -45,6 +45,7 @@ export const info: Record<string, { title: string; paragraphs: string[] }> = {
     paragraphs: [
       "You can browse this site without creating an account. Search terms are used to display matching public content.",
       "This website is hosted by Vercel, and published content is served through Sanity. Those services receive normal technical request information needed to deliver the website, such as your IP address and browser details.",
+      "We use Microsoft Clarity to see where readers click, how far they scroll, and where a page is hard to use. Clarity uses cookies and similar technologies to create heatmaps and session recordings.",
       "Directory and event accounts use Supabase authentication. Your account email and private contact details are used to manage submissions. Published listings display the contact fields, service areas, links, and photos you choose to share. Event organizers supply public venue and event details.",
       "Stripe processes directory checkout. ATG reviews all listings. Stripe handles the optional annual upgrade. To request a correction, removal, or help with a charge, use our contact form.",
       "Links to Facebook and other external websites take you to services with their own privacy practices.",
