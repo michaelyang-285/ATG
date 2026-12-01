@@ -24,6 +24,8 @@ import { StoryByline } from "@/components/StoryByline";
 import { StoryImage } from "@/components/Publication";
 import { cache } from "react";
 import { tacoGuideSchema, type GuideRestaurant } from "@/lib/taco-guide-schema";
+import {formatGuideParagraph, GuideCitations, GuideImage, GuideImageCaption, GuideMenu, MallGuideFigure} from "@/components/MallGuide";
+const mallSlug = "gwinnett-place-mall-redevelopment";
 export const revalidate = 60;
 const getStory = cache((slug: string) =>
   publication.fetch<(Story & {guideRestaurants?: GuideRestaurant[]}) | null>(
@@ -114,6 +116,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
   const story = await getStory(params.slug);
   if (!story) notFound();
   if (story._id === "gcps-schools-since-2004") return <SchoolsFeature story={story} />;
+  const mallGuide = story.slug === mallSlug;
   const topics = story.gameTopics || [];
   const hasCalendar = topics.length > 0 && story.body?.some(block => block._type === "upcomingGameEvents");
   const nextEvents = hasCalendar ? (await upcomingGameEvents(topics)).slice(0, 5) : [];
@@ -128,13 +131,16 @@ export default async function Page({ params }: { params: { slug: string } }) {
       headingLogos.set(heading._key, block.imageUrl);
       return false;
     }
-    return true;
+    return !(mallGuide && block._key === "hero-original");
   });
+  const mallNoteIds = new Set(mallGuide ? body.filter(block => block._key.startsWith("note-")).map(block => block._key) : []);
+  const mallImageSource = mallGuide ? body.find(block => block._key === "source-2")?.markDefs?.[0]?.href : undefined;
   const recruitTables = body.filter(block => block._type === "callout" && ["recruit-table-0", "recruit-table-1"].includes(block._key));
   const recruitTransition = recruitTables.some(table => table._key === "recruit-table-1")
     ? body.find(block => block._key === "recruit-transition") : undefined;
   const articleBody = body.filter(block => block !== recruitTransition).map((block: any) => {
     if (block._type !== "block") return block;
+    if (mallGuide && block.style === "normal") return formatGuideParagraph(block);
     if (isHolidayGuide && block.style === "normal" &&
         block.markDefs?.some((mark: { href?: string }) => mark.href?.startsWith("https://www.google.com/maps"))) {
       return { ...block, children: block.children.map((span: { _type: string; text?: string; marks?: string[] }) =>
@@ -152,7 +158,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
     block.style === "h2" && block.children?.some((span: GuideSpan) => span.text === "Sources and methodology")
   ) : -1;
   const mainBody = notesStart < 0 ? articleBody : articleBody.slice(0, notesStart);
-  const leadSummary = isHolidayGuide && articleBody[0]?._type === "tldr" ? articleBody[0] : undefined;
+  const leadSummary = (isHolidayGuide || mallGuide) && articleBody[0]?._type === "tldr" ? articleBody[0] : undefined;
   const figureMetadata: Record<string, { name?: string; creator?: string; description: string; period: string; variables: string[]; sources: string[] }> = story._id === "d74a7eb1-dd41-4b97-b316-ea5d72d3e60c" ? {
   "cityPop": {
     "description": "July 2025 population estimates for each municipality’s Gwinnett residents and unincorporated Gwinnett.",
@@ -289,7 +295,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
     ]
   }
 } : {};
-  const datasets = (story.body || []).filter(block => figureMetadata[block._key]?.description && (
+  const datasets: Record<string,unknown>[] = (story.body || []).filter(block => figureMetadata[block._key]?.description && (
     block._type === "callout" || (block._type === "image" && chartFigures[block.asset?._ref])
   )).map(block => {
     const url = canonical + "#" + encodeURIComponent(block._key);
@@ -326,6 +332,22 @@ export default async function Page({ params }: { params: { slug: string } }) {
       ...(figureMetadata[block._key].creator && { creator: { "@type": "Organization", name: figureMetadata[block._key].creator } }),
     };
   });
+  if (mallGuide) {
+    const figures = [
+      ["chart-census","Decennial population of Gwinnett County","1990/2020","Residents","https://www.census.gov/quickfacts/fact/table/gwinnettcountygeorgia/PST040224"],
+      ["chart-land","Gwinnett Place Mall property acquisitions","2021/2025","Purchase price in millions of dollars","https://www.gwinnettcounty.com/government/departments/planning-development/economic-development/gwinnett-place-mall"],
+      ["chart-demand","Gwinnett annual housing demand by dwelling type","2020/2040","Forecast annual housing units","https://www.gwinnettcounty.com/documents/d/gwinnett-county/gwinnett_county_comprehensive_housing_study-pdf"],
+      ["chart-parking","Modeled public investment for the Global Villages","2022/2023","Estimated public investment in millions of dollars","https://www.gwinnettcounty.com/documents/d/gwinnett-county/gwinnett-place-mall-site-revitalization-strategy-pdf"],
+      ["moves-local","Previous residence of people living in ZCTA 30096","2020/2024","Share of population age one or older by residence one year earlier","https://censusreporter.org/profiles/86000US30096-30096/","ZIP Code Tabulation Area 30096, Georgia"],
+      ["moves-county-table","Annual net migration in Gwinnett County","2022-07-01/2025-07-01","Net domestic and net international migrants by year ending July 1","https://www.census.gov/data/tables/time-series/demo/popest/2020s-counties-total.html","Gwinnett County, Georgia"],
+    ];
+    for (const [id,name,period,variable,citation,geography] of figures) {
+      const figure = body.find(block=>block._key===id);
+      if (figure) datasets.push({ "@type":"Dataset", "@id":canonical+"#"+id, url:canonical+"#"+id,
+        name, description:figure.heading, temporalCoverage:period, variableMeasured:[variable], citation:[citation],
+        ...(geography && {spatialCoverage:{"@type":"Place",name:geography}}) });
+    }
+  }
   const structured = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -339,29 +361,49 @@ export default async function Page({ params }: { params: { slug: string } }) {
     image: imageUrl(story.image) || undefined,
     author: storyAuthor(story.author),
     publisher,
+    ...(mallGuide && {isAccessibleForFree:true, about:{"@type":"Place",name:"Gwinnett Place Mall",address:{"@type":"PostalAddress",addressLocality:"Duluth",addressRegion:"GA",addressCountry:"US"}}}),
     ...(story.guideRestaurants && { ...tacoGuideSchema(canonical, story.title, body, story.guideRestaurants), "@id": canonical + "#article" }),
   };
+  const guideSchema = mallGuide ? [
+    structured,
+    {"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[
+      {"@type":"ListItem",position:1,name:"Home",item:"https://allthingsgwinnett.com/"},
+      {"@type":"ListItem",position:2,name:"Local life",item:"https://allthingsgwinnett.com/local-life"},
+      {"@type":"ListItem",position:3,name:story.title,item:canonical}
+    ]},
+    {"@context":"https://schema.org","@type":"FAQPage","@id":canonical+"#questions",
+      mainEntity:body.find(block=>block._type==="faq")?.items?.map((item:{question:string;answer:{children:{text:string}[]}[]})=>({
+        "@type":"Question",name:item.question,acceptedAnswer:{"@type":"Answer",text:item.answer.map(row=>row.children.map(span=>span.text).join("")).join(" ")}
+      }))}
+  ] : structured;
   return (
     <main id="main" className="site-width page-content">
-      <article className="article">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
+      <article className={mallGuide ? "article mall-guide" : "article"}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(guideSchema).replace(/</g, "\\u003c") }} />
         <header>
+          {mallGuide && <nav aria-label="Breadcrumb" className="mall-crumbs"><Link href="/">Home</Link> / <Link href="/local-life">Local life</Link> / Gwinnett Place Mall</nav>}
           {story.guideRestaurants ? <nav aria-label="Breadcrumb" style={{display:"flex",flexWrap:"wrap",alignItems:"baseline",gap:"0.45rem",fontSize:"0.875rem",marginBottom:"1rem"}}><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/food-drink">Food &amp; drink</Link><span aria-hidden="true">/</span><span aria-current="page">{story.title}</span></nav> : <p className="story-label">{storyLabel(story)}</p>}
           <h1>{story.title}</h1>
           {story.excerpt && <p className="lead-deck">{story.excerpt}</p>}
           <p className="byline"><StoryByline story={story} /></p>
           {leadSummary && <div className="article-body"><StorySummary value={leadSummary} /></div>}
-          <StoryImage story={story} priority />
+          {mallGuide && story.image ? <figure className="mall-image"><a href={story.body?.find(b=>b._key==="hero-original")?.imageUrl || undefined}><img className="story-image" style={{objectFit:"contain",height:"auto"}} src={story.body?.find(b=>b._key==="hero-original")?.imageUrl || imageUrl(story.image) || undefined} alt={story.image.alt}/></a><GuideImageCaption caption={story.image.caption} sourceHref={mallImageSource} /></figure> : <StoryImage story={story} priority />}
           {story.image?.credit && (
             <p className="quiet">Photo: {story.image.credit}</p>
           )}
         </header>
         <div className="article-body">
+          {mallGuide && <GuideMenu blocks={articleBody} />}
           <PortableText
             value={leadSummary ? mainBody.slice(1) : mainBody}
             components={{
+              ...(mallGuide && {
+                list: {number: ({children}) => <ol className="mall-bibliography">{children}</ol>},
+                listItem: {number: ({children,value}) => <li id={value._key}>{children}</li>},
+              }),
               block: {
                 h2: ({children,value}) => {
+                  if (mallGuide) return <h2 id={value._key}>{children}</h2>;
                   const heading = value.children?.map(span => String(span.text || "")).join("") || "";
                   if (!story.guideRestaurants || !/^\d+\. /.test(heading) || !heading.includes(" | ")) return <h2>{children}</h2>;
                   const [name, detail] = heading.split(" | ");
@@ -378,6 +420,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
                 },
                 normal: ({children,value}) => story.guideRestaurants && value.children?.some(s => /^Google ★|^Go to the Directory$/.test(String(s.text || "").trim()))
                   ? <RestaurantLinks spans={value.children.map(s => ({text:String(s.text || ""),marks:Array.isArray(s.marks) ? s.marks : []}))} marks={(value.markDefs || []).map(m => ({_key:m._key,href:typeof m.href === "string" ? m.href : undefined}))}/>
+                  : mallGuide && mallNoteIds.has(value._key) ? <p className="mall-figure-note" id={value._key}>{children}</p>
                   : <p id={/^source-\d+$/.test(value._key) ? value._key : undefined}>{children}</p>,
               },
               marks: {
@@ -385,6 +428,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
                   const anchor = (value?.href || "").replace(canonical, "");
                   if (/^#source-\d+$/.test(anchor)) return <sup><a href={anchor}>{children}</a></sup>;
                   if (/^#[\w-]+$/.test(anchor)) return <a style={value?.sourceEntry ? { fontSize: "0.875rem" } : undefined} href={anchor}>{children}</a>;
+                  if (mallGuide && /^\/(?![\/\\])/.test(value?.href || "")) return <Link href={value.href}>{children}</Link>;
                   const href = value?.internalSlug
                     ? `/stories/${encodeURIComponent(value.internalSlug)}`
                     : safeUrl(value?.href);
@@ -392,8 +436,9 @@ export default async function Page({ params }: { params: { slug: string } }) {
                 },
               },
               types: {
+                mallCitations: ({value}) => <GuideCitations references={value.references} />,
                 directoryPhone: ({ value }) => <a href={"tel:+1" + value.text.replace(/-/g, "")}>{value.text}</a>,
-                faq: StoryFaq,
+                faq: ({value}) => <StoryFaq value={value} omitHeading={mallGuide}/>,
                 upcomingGameEvents: ({ value }) => hasCalendar ? (
                   <section>
                     <h2>{value.heading || "Upcoming events"}</h2>
@@ -403,11 +448,10 @@ export default async function Page({ params }: { params: { slug: string } }) {
                 ) : null,
                 image: ({ value }) =>
                   chartFigures[value.asset?._ref] ? <div id={figureMetadata[value._key] ? value._key : undefined}><StoryDataChart chart={chartFigures[value.asset._ref]} caption={value.caption} /></div> : value.imageUrl ? (
+                    mallGuide ? <GuideImage image={value} sourceHref={mallImageSource} /> :
                     <figure>
                       <img src={value.imageUrl} alt={value.alt || ""} loading="lazy" decoding="async" />
-                      {value.caption && (
-                        <figcaption>{value.caption}</figcaption>
-                      )}
+                      {value.caption && <figcaption>{value.caption}</figcaption>}
                     </figure>
                   ) : null,
                 pullQuote: ({ value }) => (
@@ -417,7 +461,9 @@ export default async function Page({ params }: { params: { slug: string } }) {
                   </blockquote>
                 ),
                 divider: () => <hr />,
-                callout: ({ value }) => value._key === "recruit-school-counts" && recruitTables.length
+                callout: ({ value }) => mallGuide
+                  ? <MallGuideFigure value={value} noteId={mallNoteIds.has("note-" + value._key) ? "note-" + value._key : undefined} />
+                  : value._key === "recruit-school-counts" && recruitTables.length
                   ? <div id={value._key}><RecruitSchoolTotals tables={recruitTables} title={value.heading} /></div>
                   : recruitTables.some(table => table._key === value._key)
                   ? (value._key === recruitTables[0]._key ? <RecruitDirectory tables={recruitTables} transition={recruitTransition} /> : null)
