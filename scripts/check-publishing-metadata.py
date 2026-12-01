@@ -28,14 +28,38 @@ STORY_COPY = {"title": "title", "description": "description", "ogTitle": "og:tit
 MAX_BYTES = 16 * 1024 * 1024
 
 
+LINK_POLICY_ERROR = "Replace the Explore Gwinnett link with an ATG directory profile or the business’s official website."
+
+
+def is_competitor_link(value):
+    if not isinstance(value, str):
+        return False
+    try:
+        host = (urlsplit(value.strip()).hostname or "").lower().rstrip(".")
+    except ValueError:
+        return False
+    return host == "exploregwinnett.org" or host.endswith(".exploregwinnett.org")
+
+
+def has_competitor_link(value):
+    if isinstance(value, list):
+        return any(has_competitor_link(item) for item in value)
+    if isinstance(value, dict):
+        return any(has_competitor_link(item) for item in value.values())
+    return is_competitor_link(value)
+
+
 class Head(HTMLParser):
     def __init__(self):
         super().__init__()
         self.values = defaultdict(list)
         self.in_head = self.in_title = False
+        self.has_competitor_link = False
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == "a" and is_competitor_link(a.get("href")):
+            self.has_competitor_link = True
         if tag == "head":
             self.in_head = True
         if not self.in_head:
@@ -114,6 +138,8 @@ def inspect(url):
             raise ValueError(f"expected canonical HTML, got {mime} at {final}")
         head = Head()
         head.feed(html.decode("utf-8"))
+        if head.has_competitor_link:
+            issues.append(LINK_POLICY_ERROR)
         for key in FIELDS:
             found = head.values[key]
             if len(found) != 1 or not found[0].strip():
@@ -172,7 +198,10 @@ def story_fields(doc):
 
 
 def story_draft(path):
-    copy, asset_url, issues = story_fields(json.loads(Path(path).read_text(encoding="utf-8")))
+    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    copy, asset_url, issues = story_fields(doc)
+    if has_competitor_link(doc):
+        issues.append(LINK_POLICY_ERROR)
     for key, value in copy.items():
         print(f"  {key}: {value}")
     if asset_url:

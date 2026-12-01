@@ -1,6 +1,7 @@
 import { createClient } from "next-sanity";
 import imageUrlBuilder from "@sanity/image-url";
 import { cache } from "react";
+import { isExploreGwinnettHost } from "./editorial-links";
 
 export const publication = createClient({
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "xnm5c645",
@@ -138,6 +139,7 @@ export function safeUrl(value?: string) {
   if (!value) return null;
   try {
     const u = new URL(value);
+    if (isExploreGwinnettHost(u.hostname)) return null;
     return ["http:", "https:"].includes(u.protocol) ? u.toString() : null;
   } catch {
     return null;
