@@ -37,7 +37,7 @@ function EventTime({ startsAt, endsAt }: { startsAt: string; endsAt?: string }) 
   </>;
 }
 
-const load = cache(async (slug: string, day?: string) => {
+const load = cache(async (slug: string, day?: string, show?: string) => {
   const e = await publication.fetch<EventRecord | null>(
     '*[_type=="event" && coalesce(slug.current,_id)==$slug][0]{' +
       eventFields +
@@ -47,11 +47,12 @@ const load = cache(async (slug: string, day?: string) => {
   );
   if (!e) return null;
   const dates = eventDates(e);
-  return day ? dates.find((d) => d.day === day) : dates[0];
+  const occurrence = day ? dates.find((d) => d.day === day && (show ? d.show === show : !d.show)) : dates[0];
+  return occurrence ? { occurrence, showtimes: dates.some(d => d.show) ? dates : [] } : null;
 });
-type Props = { params: { slug: string }; searchParams: { date?: string } };
+type Props = { params: { slug: string }; searchParams: { date?: string; show?: string } };
 export async function generateMetadata({ params, searchParams }: Props) {
-  const e = await load(params.slug, searchParams.date);
+  const e = (await load(params.slug, searchParams.date, searchParams.show))?.occurrence;
   return e ? eventDetailMetadata({
     name: e.title, place: e.venue || e.city || e.neighborhood || "", day: e.day,
     time: timeLabel.format(new Date(e.startsAt)), summary: e.summary, path: occurrencePath(e),
@@ -59,8 +60,9 @@ export async function generateMetadata({ params, searchParams }: Props) {
   }) : {};
 }
 export default async function Page({ params, searchParams }: Props) {
-  const e = await load(params.slug, searchParams.date);
-  if (!e) notFound();
+  const result = await load(params.slug, searchParams.date, searchParams.show);
+  if (!result) notFound();
+  const { occurrence: e, showtimes } = result;
   const url = safeUrl(e.url),
     pageUrl = eventPublisher.url + occurrencePath(e),
     atgOrganizesEvent = /^(all things gwinnett|atg)$/i.test(e.organizer?.trim() || ""),
@@ -129,6 +131,16 @@ export default async function Page({ params, searchParams }: Props) {
             <dt>Date &amp; time</dt>
             <dd><EventTime startsAt={e.startsAt} endsAt={e.endsAt} /></dd>
           </div>
+          {showtimes.length > 0 && <div>
+            <dt>All showtimes</dt>
+            <dd>{showtimes.map(showtime => {
+              const href = occurrencePath(showtime);
+              const start = new Date(showtime.startsAt);
+              return <Link key={href} href={href} aria-current={href === occurrencePath(e) ? "page" : undefined}>
+                {dateLabel.format(start)} at {timeLabel.format(start)} ET
+              </Link>;
+            })}</dd>
+          </div>}
           {(venue || street || locality) && <div>
             <dt>Location</dt>
             <dd>
