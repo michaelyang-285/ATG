@@ -1,5 +1,6 @@
 import Link from "next/link";
-export const info: Record<string, { title: string; paragraphs: string[] }> = {
+import type { ReactNode } from "react";
+export const info: Record<string, { title: string; paragraphs: ReactNode[] }> = {
   about: {
     title: "About All Things Gwinnett",
     paragraphs: [
@@ -43,13 +44,16 @@ export const info: Record<string, { title: string; paragraphs: string[] }> = {
   privacy: {
     title: "Privacy",
     paragraphs: [
-      "You can browse this site without creating an account. Search terms are used to display matching public content.",
-      "This website is hosted by Vercel, and published content is served through Sanity. Those services receive normal technical request information needed to deliver the website, such as your IP address and browser details.",
-      "We use Microsoft Clarity to see where readers click, how far they scroll, and where a page is hard to use. Clarity uses cookies and similar technologies to create heatmaps and session recordings.",
-      "Directory and event accounts use Supabase authentication. Your account email and private contact details are used to manage submissions. Published listings display the contact fields, service areas, links, and photos you choose to share. Event organizers supply public venue and event details.",
-      "Stripe processes directory checkout. ATG reviews all listings. Stripe handles the optional annual upgrade. To request a correction, removal, or help with a charge, use our contact form.",
+      "You can read and search All Things Gwinnett without an account. When you search, we use the words you enter to find matching public content. Our hosting providers receive your IP address and browser details to deliver the site.",
+      "If you sign up for the ATG newsletter, we share your email address with our email delivery provider so we can send you local stories, guides, and events. You can unsubscribe using the link at the bottom of any newsletter.",
+      "If you create an account, we use your email address and the private contact details you provide to manage your submissions. We review directory listings before publishing them. Your public listing shows the contact details, service areas, links, and photos you choose to share. Event pages show the venue and event details organizers submit for publication.",
+      "Stripe processes payments for optional directory upgrades.",
+      <>
+        We use Microsoft Clarity to see where readers click, how far they scroll, and where a page is hard to use. Clarity uses cookies and similar technologies to create heatmaps and session recordings. For details about how Microsoft uses this data, read the{" "}
+        <a href="https://www.microsoft.com/en-us/privacy/privacystatement">Microsoft Privacy Statement</a>.
+      </>,
       "Links to Facebook and other external websites take you to services with their own privacy practices.",
-      "To ask about privacy, send a message through our contact form.",
+      "Use our contact form if you have a privacy question, need help with a charge, or want to correct or remove a listing.",
     ],
   },
   "directory-submit": {
@@ -68,8 +72,8 @@ export default function InfoPage({ kind }: { kind: string }) {
       <article className="prose">
         <h1>{page.title}</h1>
         <div style={{ marginTop: 28 }}>
-          {page.paragraphs.map((p) => (
-            <p key={p}>{p}</p>
+          {page.paragraphs.map((paragraph, index) => (
+            <p key={index}>{paragraph}</p>
           ))}
         </div>
         <Link className="text-link" href="/contact">Contact the ATG team</Link>
