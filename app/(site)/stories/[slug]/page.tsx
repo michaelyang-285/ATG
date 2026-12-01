@@ -25,7 +25,7 @@ import { StoryByline } from "@/components/StoryByline";
 import { StoryImage } from "@/components/Publication";
 import { cache } from "react";
 import { tacoGuideSchema, type GuideRestaurant } from "@/lib/taco-guide-schema";
-import {formatGuideParagraph, GuideCitations, GuideImage, GuideImageCaption, GuideMenu, MallGuideFigure} from "@/components/MallGuide";
+import {formatGuideParagraph, GuideCitations, GuideImage, GuideLeadImage, GuideMenu, MallGuideFigure} from "@/components/MallGuide";
 const mallSlug = "gwinnett-place-mall-redevelopment";
 export const revalidate = 60;
 const getStory = cache((slug: string) =>
@@ -134,6 +134,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
     }
     return !(mallGuide && block._key === "hero-original");
   });
+  const mallLeadImage = mallGuide && (story.body?.find(block => block._key === "hero-original")?.imageUrl || imageUrl(story.image));
   const mallNoteIds = new Set(mallGuide ? body.filter(block => block._key.startsWith("note-")).map(block => block._key) : []);
   const mallImageSource = mallGuide ? body.find(block => block._key === "source-2")?.markDefs?.[0]?.href : undefined;
   const recruitTables = body.filter(block => block._type === "callout" && ["recruit-table-0", "recruit-table-1"].includes(block._key));
@@ -380,7 +381,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
           {story.excerpt && <p className="lead-deck">{story.excerpt}</p>}
           <p className="byline"><StoryByline story={story} /></p>
           {leadSummary && <div className="article-body"><StorySummary value={leadSummary} /></div>}
-          {mallGuide && story.image ? <figure className="mall-image"><a href={story.body?.find(b=>b._key==="hero-original")?.imageUrl || undefined}><img className="story-image" style={{objectFit:"contain",height:"auto"}} src={story.body?.find(b=>b._key==="hero-original")?.imageUrl || imageUrl(story.image) || undefined} alt={story.image.alt}/></a><GuideImageCaption caption={story.image.caption} sourceHref={mallImageSource} /></figure> : <StoryImage story={story} priority />}
+          {mallLeadImage ? <GuideLeadImage original={mallLeadImage} alt={story.image?.alt} caption={story.image?.caption} /> : <StoryImage story={story} priority />}
           {story.image?.credit && (
             <p className="quiet">Photo: {story.image.credit}</p>
           )}

@@ -38,6 +38,7 @@ export const mallGuideDatasets: Record<string, DatasetMetadata | undefined> = {
     variableMeasured: ["Property purchase price in millions of dollars"],
     creator: { "@type": "Organization", name: "All Things Gwinnett", url: "https://allthingsgwinnett.com/" },
     citation: [
+      "https://www.gwinnettcounty.com/government/departments/county-administrator/assessor/property-ownership-database",
       countyReleases + "gwinnett-county-completes-purchase-of-39-acre-parcel-at-gwinnett-place-mall",
       countyReleases + "gwinnett-county-completes-purchase-of-macy-s-properties-at-gwinnett-place-mall-1",
       countyReleases + "urban-redevelopment-agency-of-gwinnett-county-to-purchase-former-sears-property-at-gwinnett-place-mall-2",
@@ -88,6 +89,6 @@ export const mallGuideDatasets: Record<string, DatasetMetadata | undefined> = {
     variableMeasured: ["Net domestic migrants", "Net international migrants"],
     creator: census,
     license: federalDataTerms,
-    citation: ["https://www2.census.gov/programs-surveys/popest/tables/2020-2025/counties/totals/co-est2025-comp-13.xlsx"],
+    citation: ["https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv"],
   },
 };

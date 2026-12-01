@@ -211,3 +211,15 @@
   .mall-guide .story-table td { padding: .55rem .35rem; font-size: .85rem; }
   .mall-chart { padding: .85rem; }
 }
+
+.mall-guide .mall-image img.story-image { height: auto; aspect-ratio: auto; object-fit: contain; }
+.mall-signup form { max-width: 30rem; }
+.mall-signup form label { font-size: 1rem; }
+.mall-signup input { color: var(--ink); background: white; }
+@media (max-width: 640px) {
+  .mall-guide > header h1 { font-size: clamp(1.95rem, 8vw, 2.5rem); line-height: 1.07; }
+  .mall-guide header .story-summary { margin-block: 1rem; padding: .8rem 1rem; }
+  .mall-guide header .story-summary li { font-size: 1rem; line-height: 1.4; }
+  .mall-menu { margin-block: 1.2rem 1.6rem; padding: .65rem 1rem; }
+  .mall-menu summary { min-height: 44px; align-content: center; }
+}
