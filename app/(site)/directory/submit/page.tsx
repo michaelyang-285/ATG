@@ -1,12 +1,18 @@
 import Link from "next/link";
 import { dealPromotions } from "@/lib/directory/promotions";
 import { DirectionIcon } from "@/components/DirectionIcon";
+import { landingPageMetadata } from "@/lib/landing-page-metadata";
 import "./plans.css";
 
-export const metadata = {
-  title: "List your business in Gwinnett | Compare free and paid listings",
-  description: "Create a free Gwinnett business listing, or advertise for $1/month, billed at $12 per year, to share a local deal, show your work and take bookings.",
-};
+export const metadata = landingPageMetadata({
+  path: "/directory/submit",
+  title: "List Your Gwinnett Business for Free",
+  description: "Add your hours, website and booking link to the Gwinnett business directory for free. Get priority placement and promote a local deal for $12 a year.",
+  socialTitle: "Own a business in Gwinnett? List it for free.",
+  socialDescription: "Give neighbors a way to book or call. For $12 a year, we’ll also share your member deal in our Facebook group and newsletter every week.",
+  image: "/social/directory-signup-storefront.jpg",
+  imageAlt: "A shopkeeper hangs an open sign beside an All Things Gwinnett Business Directory window in a pixel-art storefront.",
+});
 
 const features = [
   ["Business profile", "Logo, hours, phone & service area", "Everything in Free"],
