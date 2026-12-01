@@ -25,7 +25,7 @@ import { StoryByline } from "@/components/StoryByline";
 import { StoryImage } from "@/components/Publication";
 import { cache } from "react";
 import { tacoGuideSchema, type GuideRestaurant } from "@/lib/taco-guide-schema";
-import {formatGuideParagraph, GuideCitations, GuideImage, GuideLeadImage, GuideMenu, MallGuideFigure} from "@/components/MallGuide";
+import {groupGuideSources, GuideSourceGroup, GuideImage, GuideLeadImage, GuideMenu, MallGuideFigure} from "@/components/MallGuide";
 const mallSlug = "gwinnett-place-mall-redevelopment";
 export const revalidate = 60;
 const getStory = cache((slug: string) =>
@@ -136,13 +136,12 @@ export default async function Page({ params }: { params: { slug: string } }) {
   });
   const mallLeadImage = mallGuide && (story.body?.find(block => block._key === "hero-original")?.imageUrl || imageUrl(story.image));
   const mallNoteIds = new Set(mallGuide ? body.filter(block => block._key.startsWith("note-")).map(block => block._key) : []);
-  const mallImageSource = mallGuide ? body.find(block => block._key === "source-2")?.markDefs?.[0]?.href : undefined;
+  const mallSource = (key: string) => body.find(block => block._key === key)?.markDefs?.[0]?.href;
   const recruitTables = body.filter(block => block._type === "callout" && ["recruit-table-0", "recruit-table-1"].includes(block._key));
   const recruitTransition = recruitTables.some(table => table._key === "recruit-table-1")
     ? body.find(block => block._key === "recruit-transition") : undefined;
   const articleBody = body.filter(block => block !== recruitTransition).map((block: any) => {
     if (block._type !== "block") return block;
-    if (mallGuide && block.style === "normal") return formatGuideParagraph(block);
     if (isHolidayGuide && block.style === "normal" &&
         block.markDefs?.some((mark: { href?: string }) => mark.href?.startsWith("https://www.google.com/maps"))) {
       return { ...block, children: block.children.map((span: { _type: string; text?: string; marks?: string[] }) =>
@@ -161,6 +160,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
   ) : -1;
   const mainBody = notesStart < 0 ? articleBody : articleBody.slice(0, notesStart);
   const leadSummary = (isHolidayGuide || mallGuide) && articleBody[0]?._type === "tldr" ? articleBody[0] : undefined;
+  const readingBlocks = leadSummary ? mainBody.slice(1) : mainBody;
   const figureMetadata: Record<string, { name?: string; creator?: string; description: string; period: string; variables: string[]; sources: string[] }> = story._id === "d74a7eb1-dd41-4b97-b316-ea5d72d3e60c" ? {
   "cityPop": {
     "description": "July 2025 population estimates for each municipality’s Gwinnett residents and unincorporated Gwinnett.",
@@ -389,12 +389,8 @@ export default async function Page({ params }: { params: { slug: string } }) {
         <div className="article-body">
           {mallGuide && <GuideMenu blocks={articleBody} />}
           <PortableText
-            value={leadSummary ? mainBody.slice(1) : mainBody}
+            value={mallGuide ? groupGuideSources(readingBlocks) : readingBlocks}
             components={{
-              ...(mallGuide && {
-                list: {number: ({children}) => <ol className="mall-bibliography">{children}</ol>},
-                listItem: {number: ({children,value}) => <li id={value._key}>{children}</li>},
-              }),
               block: {
                 h2: ({children,value}) => {
                   if (mallGuide) return <h2 id={value._key}>{children}</h2>;
@@ -430,7 +426,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
                 },
               },
               types: {
-                mallCitations: ({value}) => <GuideCitations references={value.references} />,
+                mallSourceGroup: ({value}) => <GuideSourceGroup value={value} />,
                 directoryPhone: ({ value }) => <a href={"tel:+1" + value.text.replace(/-/g, "")}>{value.text}</a>,
                 faq: ({value}) => <StoryFaq value={value} omitHeading={mallGuide}/>,
                 upcomingGameEvents: ({ value }) => hasCalendar ? (
@@ -442,7 +438,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
                 ) : null,
                 image: ({ value }) =>
                   chartFigures[value.asset?._ref] ? <div id={figureMetadata[value._key] ? value._key : undefined}><StoryDataChart chart={chartFigures[value.asset._ref]} caption={value.caption} /></div> : value.imageUrl ? (
-                    mallGuide ? <GuideImage image={value} sourceHref={mallImageSource} /> :
+                    mallGuide ? <GuideImage image={value} sourceHref={mallSource("source-2")} parcelSource={mallSource("source-36")} solicitation={mallSource("source-6")} /> :
                     <figure>
                       <img src={value.imageUrl} alt={value.alt || ""} loading="lazy" decoding="async" />
                       {value.caption && <figcaption>{value.caption}</figcaption>}

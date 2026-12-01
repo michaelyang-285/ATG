@@ -21,9 +21,8 @@
 .mall-guide .mall-image-caption,
 .mall-guide .mall-figure-note {
   margin: 0;
-  border-top: 1px solid var(--guide-rule);
-  padding-top: .55rem;
-  font-size: .9375rem;
+  padding-top: .4rem;
+  font-size: .875rem;
   font-weight: 400;
   line-height: 1.5;
   text-align: start;
@@ -31,26 +30,17 @@
 }
 .mall-guide .mall-image-caption { margin-top: .45rem; }
 .mall-guide .mall-figure-note { margin: 0 0 2rem; }
-.mall-guide .mall-credit,
-.mall-guide .mall-citations {
-  display: block;
-  margin-top: .2rem;
-  font-size: .875rem;
-  line-height: 1.55;
-  color: var(--guide-muted);
-}
-.mall-guide .mall-citations > span { display: inline; }
-.mall-guide .mall-separator { color: #69665d; }
-.mall-guide :is(.mall-credit, .mall-citations, .mall-bibliography) a {
-  color: var(--guide-muted);
+.mall-guide .mall-credit { color: var(--guide-muted); }
+.mall-guide :is(.mall-figure-note, .mall-credit, .mall-bibliography) a {
+  color: inherit;
   font-weight: 400;
   text-decoration: underline;
-  text-decoration-color: #a9a398;
+  text-decoration-color: currentColor;
   text-decoration-thickness: 1px;
-  text-underline-offset: .16em;
+  text-underline-offset: .18em;
   overflow-wrap: anywhere;
 }
-.mall-guide :is(.mall-credit, .mall-citations, .mall-bibliography) a:hover {
+.mall-guide :is(.mall-figure-note, .mall-credit, .mall-bibliography) a:hover {
   color: var(--text-orange);
   text-decoration-color: currentColor;
 }
@@ -88,15 +78,27 @@
 .mall-guide .mall-image-zoom { white-space: normal; font-size: .875rem; text-underline-offset: .16em; }
 .mall-table[aria-describedby] .story-table-wrap { margin-bottom: 0; }
 .mall-table + .mall-figure-note { border-top: 0; }
+.mall-source-group {
+  border-bottom: 1px solid var(--guide-rule);
+  scroll-margin-top: 6rem;
+}
+.mall-source-group:first-of-type { border-top: 1px solid var(--guide-rule); }
+.mall-source-group summary {
+  padding-block: .85rem;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.mall-source-group summary::marker { color: var(--guide-muted); font-size: .8em; }
+.mall-source-group summary:focus-visible { outline: 2px solid var(--text-orange); outline-offset: 2px; }
 .mall-guide .mall-bibliography {
-  padding-inline-start: 1.9rem;
-  margin: 1.25rem 0 2rem;
+  margin: 0 0 1rem;
+  padding-inline-start: 1.25rem;
   font-size: .875rem;
   line-height: 1.55;
-  list-style: decimal;
+  color: var(--guide-muted);
 }
-.mall-bibliography li { padding: .3rem 0 .3rem .25rem; }
-.mall-bibliography li::marker { color: var(--guide-muted); font-variant-numeric: tabular-nums; }
+.mall-bibliography li { padding: .25rem 0; }
 .mall-bibliography li:target { background: #faf6ed; }
 
 .mall-phase-timeline {

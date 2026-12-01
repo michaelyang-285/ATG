@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { PortableText } from "@portabletext/react";
+import type { PortableTextBlock } from "@portabletext/types";
 import NewsletterSignup from "./NewsletterSignup";
 import { GuideContents } from "./GuideContents";
 import { safeUrl } from "@/lib/publication";
@@ -7,7 +9,7 @@ import "@/styles/mall-guide.css";
 
 type Span = { _key?: string; text?: string; marks?: string[] };
 type Block = { _key: string; _type?: string; style?: string; heading?: string; children?: Span[]; body?: Block[]; markDefs?: { _key: string; href?: string }[] };
-type Reference = { href: string; text: string };
+type SourceGroup = { _type: "mallSourceGroup"; _key: string; heading: string; entries: PortableTextBlock[] };
 
 export function guideText(row: Block) {
   return (row.children || []).map(span => span.text || "").join("");
@@ -19,32 +21,37 @@ export function GuideMenu({ blocks }: { blocks: Block[] }) {
   }))} />;
 }
 
-// Only detach a run of citations following a complete sentence. Links within prose keep their place.
-export function formatGuideParagraph(block: Block) {
-  if (/^source-\d+$/.test(block._key)) return { ...block, listItem: "number", level: 1 };
-  const spans = block.children || [];
-  const references: Reference[] = [];
-  let start = spans.length;
-  for (let i = spans.length - 1; i > 0; i -= 2) {
-    const span = spans[i];
-    const mark = block.markDefs?.find(def => span.marks?.includes(def._key));
-    const href = mark?.href || "";
-    if (!span.text || !(safeUrl(href) || /^\/(?![\/\\])/.test(href))) break;
-    references.unshift({ href, text: span.text });
-    start = i;
-    if (spans[i - 1].text?.trim() !== "·") break;
+// A source heading and its entries stay ordinary editable blocks in Studio.
+export function groupGuideSources(blocks: PortableTextBlock[]) {
+  const result: (PortableTextBlock | SourceGroup)[] = [];
+  for (const block of blocks) {
+    const previous = result[result.length - 1];
+    if (block.style === "h3" && block._key?.startsWith("records-")) {
+      result.push({ _type: "mallSourceGroup", _key: block._key, heading: block.children.map(span => span.text).join(""), entries: [] });
+    } else if (previous && "entries" in previous && /^source-\d+$/.test(block._key || "")) {
+      previous.entries.push(block);
+    } else {
+      result.push(block);
+    }
   }
-  if (!references.length || !/[.!?]\s*$/.test(spans[start - 1]?.text || "")) return block;
-  return { ...block, children: [...spans.slice(0, start), { _type: "mallCitations", _key: "citations-" + block._key, references }] };
+  return result;
 }
 
-export function GuideCitations({ references }: { references: Reference[] }) {
-  return <span className="mall-citations">
-    {references.map(({ href, text }, i) => <span key={href + text}>
-      {i > 0 && <span aria-hidden="true" className="mall-separator"> · </span>}
-      <a href={href}>{text}</a>
-    </span>)}
-  </span>;
+export function GuideSourceGroup({ value }: { value: SourceGroup }) {
+  return <details className="mall-source-group" id={value._key}>
+    <summary>{value.heading}</summary>
+    <ul className="mall-bibliography">{value.entries.map(entry =>
+      <li key={entry._key} id={entry._key}>
+        <PortableText value={entry} components={{
+          block: { normal: ({ children }) => <>{children}</> },
+          marks: { link: ({ value, children }) => {
+            const href = safeUrl(value?.href);
+            return href ? <a href={href}>{children}</a> : <>{children}</>;
+          } },
+        }} />
+      </li>
+    )}</ul>
+  </details>;
 }
 
 export function GuideLeadImage({ original, alt, caption }: { original: string; alt?: string; caption?: string }) {
@@ -65,24 +72,35 @@ export function GuideLeadImage({ original, alt, caption }: { original: string; a
   </figure>;
 }
 
-export function GuideImageCaption({ caption, sourceHref, fullSizeHref, fullSizeLabel }: { caption?: string; sourceHref?: string; fullSizeHref?: string; fullSizeLabel?: string }) {
+export function GuideImageCaption({ caption, sourceHref, secondaryCredit, fullSizeHref, fullSizeLabel }: { caption?: string; sourceHref?: string; secondaryCredit?: { href: string; label: string }; fullSizeHref?: string; fullSizeLabel?: string }) {
   if (!caption) return null;
   const [description, credit] = caption.split(/\s+Source:\s+/, 2);
+  const creditLabel = credit?.replace(/\.$/, "");
   const page = credit?.match(/PDF p\. (\d+)/i)?.[1];
   const source = safeUrl(sourceHref);
   const href = source && page ? source.split("#")[0] + "#page=" + page : source;
   return <figcaption className="mall-image-caption">
     {description}{fullSizeHref && <> <a className="mall-image-zoom" href={fullSizeHref}>{fullSizeLabel || "Open full-size timeline"}</a></>}
-    {credit && <span className="mall-credit">Source: {href ? <a href={href}>{credit}</a> : credit}</span>}
+    {creditLabel && <> <span className="mall-credit">
+      Source: {href ? <a href={href}>{creditLabel}</a> : creditLabel}
+      {secondaryCredit && <> and <a href={secondaryCredit.href}>{secondaryCredit.label}</a></>}.
+    </span></>}
   </figcaption>;
 }
 
-export function GuideImage({ image, sourceHref }: { image: { _key: string; imageUrl: string; alt?: string; caption?: string }; sourceHref?: string }) {
+export function GuideImage({ image, sourceHref, parcelSource, solicitation }: { image: { _key: string; imageUrl: string; alt?: string; caption?: string }; sourceHref?: string; parcelSource?: string; solicitation?: string }) {
   const originalTimeline = image._key === "photo-original-timeline";
   const parcelMap = image._key === "photo-redevelopment-parcels";
+  const solicitationHref = safeUrl(solicitation);
   const figure = <figure className="mall-image">
     <img src={image.imageUrl} alt={image.alt || ""} loading="lazy" decoding="async" />
-    <GuideImageCaption caption={image.caption} sourceHref={parcelMap ? "https://www.gwinnettcounty.com/government/departments/information-technology-services/geographic-systems/gis-browser" : sourceHref} fullSizeHref={originalTimeline || parcelMap ? image.imageUrl : undefined} fullSizeLabel={parcelMap ? "Open full-size parcel map" : undefined} />
+    <GuideImageCaption
+      caption={image.caption}
+      sourceHref={parcelMap ? parcelSource : sourceHref}
+      secondaryCredit={parcelMap && solicitationHref ? { href: solicitationHref, label: "CBRE parcel map (p. 6, registration required)" } : undefined}
+      fullSizeHref={originalTimeline || parcelMap ? image.imageUrl : undefined}
+      fullSizeLabel={parcelMap ? "Open full-size parcel map" : undefined}
+    />
   </figure>;
 
   if (!originalTimeline) return figure;
