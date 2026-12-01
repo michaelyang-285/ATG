@@ -6,14 +6,19 @@ import { activeDeal } from "@/lib/directory/deal";
 import { listingPath } from "@/lib/directory/profile";
 import { dealPromotions } from "@/lib/directory/promotions";
 import { directoryPublic } from "@/lib/directory/public";
+import { landingPageMetadata } from "@/lib/landing-page-metadata";
 import "./deals.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = {
-  title: "Gwinnett Deals | Local Offers from Gwinnett Businesses",
-  description: "Discover offers from independent Gwinnett businesses. Business owners can share a deal with a paid ATG directory listing for $1 a month, billed at $12 a year.",
-  alternates: { canonical: "/deals" },
-};
+export const metadata = landingPageMetadata({
+  path: "/deals",
+  title: "Gwinnett County Deals & Discounts",
+  description: "Find offers from independent Gwinnett County businesses. Check what each deal includes and how to redeem it before you shop or book a service.",
+  socialTitle: "Where can you save in Gwinnett this week?",
+  socialDescription: "See what local businesses are offering and how to claim a deal directly from them. You can also find these offers in our weekly newsletter.",
+  image: "/social/gwinnett-deals-shop.jpg",
+  imageAlt: "A shopkeeper stands at the counter beneath an All Things Gwinnett Local Deals sign in a pixel-art neighborhood shop.",
+});
 
 export default async function Deals() {
   const offers = (await directoryPublic()).filter(row => activeDeal(row.deal));
