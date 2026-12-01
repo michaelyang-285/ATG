@@ -288,7 +288,8 @@ export const schemaTypes = [
       text("organizer", "Public organizer name"),
       defineField({name:"additionalSessions",title:"Additional selected dates",type:"array",of:[{name:"eventSession",type:"object",fields:[
         {name:"startsAt",title:"Starts",type:"datetime",validation:rule=>rule.required()},
-        {name:"endsAt",title:"Ends",type:"datetime"}
+        {name:"endsAt",title:"Ends",type:"datetime"},
+        {name:"ticketUrl",title:"Session-specific ticket link",type:"url"}
       ]}]}),
       defineField({name:"pricingDetails",title:"Pricing details",type:"text"}),
       defineField({name:"registrationRequired",title:"Registration required",type:"boolean"}),
