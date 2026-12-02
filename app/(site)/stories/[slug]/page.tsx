@@ -1,4 +1,5 @@
 import {publisher} from "@/lib/publisher";
+import { BudgetFigures } from "@/components/BudgetFigures";
 import { mallGuideDatasets } from "@/lib/mall-guide-datasets";
 import { chartFigures, StoryDataChart } from "@/components/StoryDataChart";
 import { StoryFaq } from "@/components/StoryFaq";
@@ -26,10 +27,13 @@ import { StoryImage } from "@/components/Publication";
 import { cache } from "react";
 import { tacoGuideSchema, type GuideRestaurant } from "@/lib/taco-guide-schema";
 import {groupGuideSources, GuideSourceGroup, GuideImage, GuideLeadImage, GuideMenu, MallGuideFigure} from "@/components/MallGuide";
+import previewBudget from "@/lib/budget-preview.json";
 const mallSlug = "gwinnett-place-mall-redevelopment";
 export const revalidate = 60;
 const getStory = cache((slug: string) =>
-  publication.fetch<(Story & {guideRestaurants?: GuideRestaurant[]}) | null>(
+  process.env.VERCEL_ENV === "preview" && slug === "gwinnett-county-2027-budget-explained"
+    ? Promise.resolve<Story & {guideRestaurants?: GuideRestaurant[]}>(previewBudget)
+    : publication.fetch<(Story & {guideRestaurants?: GuideRestaurant[]}) | null>(
     `*[${PUBLISHED} && slug.current==$slug][0]{${STORY_FIELDS},seo,_id == "atg-street-tacos-gwinnett" => {"guideRestaurants": *[_type == "business" && ("sanity:" + _id) in ^.relatedDirectoryListings]{name,address,"slug":slug.current}},body[]{...,"imageUrl":asset->url,markDefs[]{...,"internalSlug":internal->slug.current}}}`,
     { slug },
     { next: { revalidate: 60 } },
@@ -342,6 +346,15 @@ export default async function Page({ params }: { params: { slug: string } }) {
       datasets.push({ "@type": "Dataset", "@id": url, url, ...metadata });
     }
   }
+  const budgetGuide = story.slug === "gwinnett-county-2027-budget-explained";
+  if (budgetGuide && body.some(block => block._key === "budget-comparison")) {
+    datasets.push({ "@type": "Dataset", "@id": canonical + "#budget-comparison", url: canonical + "#budget-comparison",
+      name: "Gwinnett County adopted and proposed spending by category",
+      description: "Rounded 2026 adopted and 2027 proposed operating, capital and total budgets in millions of dollars.",
+      temporalCoverage: "2026/2027", variableMeasured: ["Operating budget", "Capital improvements budget", "Total budget"],
+      citation: body.flatMap(block => block.markDefs || []).map(mark => mark.href).filter(href => href?.includes("/story-details/"))
+    });
+  }
   const structured = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -358,7 +371,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
     ...(mallGuide && {isAccessibleForFree:true, about:{"@type":"Place",name:"Gwinnett Place Mall",address:{"@type":"PostalAddress",addressLocality:"Duluth",addressRegion:"GA",addressCountry:"US"}}}),
     ...(story.guideRestaurants && { ...tacoGuideSchema(canonical, story.title, body, story.guideRestaurants), "@id": canonical + "#article" }),
   };
-  const guideSchema = mallGuide ? [
+  const guideSchema = mallGuide || budgetGuide ? [
     structured,
     {"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[
       {"@type":"ListItem",position:1,name:"Home",item:"https://allthingsgwinnett.com/"},
@@ -451,7 +464,9 @@ export default async function Page({ params }: { params: { slug: string } }) {
                   </blockquote>
                 ),
                 divider: () => <hr />,
-                callout: ({ value }) => mallGuide
+                callout: ({ value }) => budgetGuide && value._key === "budget-comparison"
+                  ? <BudgetFigures value={value} />
+                  : mallGuide
                   ? <MallGuideFigure value={value} noteId={mallNoteIds.has("note-" + value._key) ? "note-" + value._key : undefined} />
                   : value._key === "recruit-school-counts" && recruitTables.length
                   ? <div id={value._key}><RecruitSchoolTotals tables={recruitTables} title={value.heading} /></div>
