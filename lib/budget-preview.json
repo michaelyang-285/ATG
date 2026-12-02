@@ -1,20 +1,20 @@
 {
   "_id": "atg-2027-budget-explained",
-  "title": "Gwinnett proposes spending $70 million more in 2027. What would residents get?",
+  "title": "What Gwinnett’s 2027 budget could change after 11 p.m. and where the money goes",
   "section": "local-life",
   "slug": "gwinnett-county-2027-budget-explained",
   "author": {
     "name": "Michael Yang"
   },
   "location": "Gwinnett County",
-  "excerpt": "Operations would rise by $90 million while capital funding would fall by $20 million. Here’s what the proposal would mean for crisis response, courtrooms and Gwinnett Place.",
+  "excerpt": "Two crisis clinicians could extend coverage to 2 a.m. ATG compared the police, fire and water budget lines to see what else would change.",
   "body": [
     {
       "_type": "tldr",
       "_key": "b1",
       "heading": "TLDR",
       "points": [
-        "Gwinnett’s proposed 2027 budget is $2.65 billion, about $70 million above the budget commissioners adopted for 2026.",
+        "Two proposed clinicians could keep Gwinnett’s crisis teams working until 2 a.m., three hours later than the schedule police described this fall.",
         "Operations would rise by about $90 million while funding for long-term improvements would fall by about $20 million.",
         "Residents can speak at the December 15 hearing or comment online through December 31. Commissioners are scheduled to vote January 5."
       ]
@@ -28,7 +28,35 @@
         {
           "_type": "span",
           "_key": "b3",
-          "text": "If you want to know what Gwinnett would do with another $70 million, start with a slightly bigger number. Chairwoman Nicole Love Hendrickson’s proposal would put about $90 million more toward running county government next year. A roughly $20 million drop on the construction and improvements side brings the overall increase back down to $70 million.",
+          "text": "At 11:30 p.m., a Gwinnett police officer responding to a mental health crisis could have a different option next year: a licensed clinician available to join the call. When Police Chief J.D. McClure made his budget request this fall, those teams finished at 11 p.m. He wanted them available until 2 a.m. The December proposal includes both clinicians he requested.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "b16",
+      "style": "h2",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "b17",
+          "text": "What would three more hours of crisis coverage cost?",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "b18",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "b19",
+          "text": "About $126,000 for two contract clinicians, according to WSB-TV’s October reporting on McClure’s request. His department counted more than 250 calls in 2025 during those late hours where a behavioral health team could have responded. That count tells us how often the gap came up. Other first responders could still answer those calls.",
           "marks": []
         }
       ]
@@ -42,7 +70,113 @@
         {
           "_type": "span",
           "_key": "b5",
-          "text": "Where the extra money would go",
+          "text": "Which services would gain money?",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "callout",
+      "_key": "selected-service-lines",
+      "style": "table",
+      "heading": "Three service budgets compared",
+      "body": [
+        {
+          "_type": "block",
+          "_key": "service-row-0",
+          "style": "normal",
+          "markDefs": [],
+          "children": [
+            {
+              "_type": "span",
+              "_key": "b3",
+              "text": "Service budget\n2026 adopted\n2027 proposed\nChange",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "_type": "block",
+          "_key": "service-row-1",
+          "style": "normal",
+          "markDefs": [],
+          "children": [
+            {
+              "_type": "span",
+              "_key": "b3",
+              "text": "Police services¹\n$189.8 million\n$207.7 million\n+$17.9 million",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "_type": "block",
+          "_key": "service-row-2",
+          "style": "normal",
+          "markDefs": [],
+          "children": [
+            {
+              "_type": "span",
+              "_key": "b3",
+              "text": "Fire and emergency services²\n$191.9 million\n$195.2 million\n+$3.3 million",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "_type": "block",
+          "_key": "service-row-3",
+          "style": "normal",
+          "markDefs": [],
+          "children": [
+            {
+              "_type": "span",
+              "_key": "b3",
+              "text": "Water resources³\n$406.5 million\n$396.5 million\n−$10.0 million",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "fund-scope",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "b3",
+          "text": "We matched each department line across the two resolutions: ¹ Police Services District, ² Fire and EMS District, and ³ Water and Sewer Operating Fund. Each row covers one department within that fund. Figures are rounded after calculating the changes.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "b14",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "b15",
+          "text": "Police Services alone would rise by about $17.9 million in its district budget. The two clinicians were priced at less than 1% of that increase. So while later crisis coverage is one change residents could notice, it explains only a small piece of the added funding.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "overall",
+      "style": "h2",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "b5",
+          "text": "How that fits into the $2.65 billion proposal",
           "marks": []
         }
       ]
@@ -108,48 +242,6 @@
               "marks": []
             }
           ]
-        }
-      ]
-    },
-    {
-      "_type": "block",
-      "_key": "b14",
-      "style": "normal",
-      "markDefs": [],
-      "children": [
-        {
-          "_type": "span",
-          "_key": "b15",
-          "text": "Operations cover the people and expenses it takes to run services year after year. Capital money pays for longer-lasting improvements. Our comparison uses the county’s rounded budget summaries for both years. Actual spending can differ from the amount commissioners approve.",
-          "marks": []
-        }
-      ]
-    },
-    {
-      "_type": "block",
-      "_key": "b16",
-      "style": "h2",
-      "markDefs": [],
-      "children": [
-        {
-          "_type": "span",
-          "_key": "b17",
-          "text": "What might change on a call for help?",
-          "marks": []
-        }
-      ]
-    },
-    {
-      "_type": "block",
-      "_key": "b18",
-      "style": "normal",
-      "markDefs": [],
-      "children": [
-        {
-          "_type": "span",
-          "_key": "b19",
-          "text": "Say someone in your family has a behavioral health crisis and police respond. One thing you’d want to know is whether a clinician is available. The proposal would add two clinicians to the police Behavioral Health Unit. The county’s announcement gives a head count. It leaves open which shifts the new hires would cover. That’s the detail I’d want to hear at the budget hearing.",
-          "marks": []
         }
       ]
     },
@@ -318,7 +410,7 @@
         {
           "_type": "span",
           "_key": "b41",
-          "text": "I’d start with the $90 million. How much more would it cost to provide the same services next year? For the portion that buys something new, what could a resident check six months from now? With the clinicians, that could be the hours someone is available to respond. For a road or park, it could be the date the county expects to award a contract.",
+          "text": "For police, residents already have a specific promise to follow: when would the later shifts start, and how many calls would the teams handle after 11 p.m.? For water customers, the question is different. What work accounts for the nearly $10 million decrease in the Water Resources line, and when would customers notice it?",
           "marks": []
         }
       ]
@@ -565,13 +657,57 @@
           ]
         }
       ]
+    },
+    {
+      "_type": "block",
+      "_key": "records-0",
+      "style": "normal",
+      "markDefs": [
+        {
+          "_type": "link",
+          "_key": "link",
+          "href": "https://www.gwinnettcounty.com/documents/d/gwinnett-county/2026-adopted-budget-resolution-2"
+        }
+      ],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "b63",
+          "text": "2026 adopted budget resolution",
+          "marks": [
+            "link"
+          ]
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "records-1",
+      "style": "normal",
+      "markDefs": [
+        {
+          "_type": "link",
+          "_key": "link",
+          "href": "https://www.wsbtv.com/news/local/gwinnett-county/metro-atlanta-police-department-asks-more-behavior-health-resources-crisis-calls/DK5UF4EGGJCKNKS4N2IYBMZWHU/"
+        }
+      ],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "b63",
+          "text": "WSB-TV’s October report on the chief’s request",
+          "marks": [
+            "link"
+          ]
+        }
+      ]
     }
   ],
   "seo": {
     "title": "Gwinnett County’s proposed 2027 budget, explained",
-    "description": "Compare Gwinnett’s 2026 and 2027 budgets, see which services could change and learn how to comment before the January vote.",
-    "ogTitle": "Gwinnett proposes spending $70 million more in 2027. What would residents get?",
-    "ogDescription": "Two more crisis clinicians, two new judges and a closer look at the money around Gwinnett Place."
+    "description": "Two crisis clinicians could extend coverage to 2 a.m. ATG compared the police, fire and water budget lines to see what else would change.",
+    "ogTitle": "What Gwinnett’s 2027 budget could change after 11 p.m. and where the money goes",
+    "ogDescription": "Two crisis clinicians could extend coverage to 2 a.m. ATG compared the police, fire and water budget lines to see what else would change."
   },
   "format": "guide"
 }
