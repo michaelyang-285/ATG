@@ -8,6 +8,10 @@
     {
       "path": "/api/admin/newsletter-sync",
       "schedule": "45 12 * * *"
+    },
+    {
+      "path": "/api/admin/indexnow",
+      "schedule": "*/5 * * * *"
     }
   ]
 }
