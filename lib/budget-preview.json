@@ -704,10 +704,26 @@
     }
   ],
   "seo": {
-    "title": "Gwinnett County’s proposed 2027 budget, explained",
-    "description": "Two crisis clinicians could extend coverage to 2 a.m. ATG compared the police, fire and water budget lines to see what else would change.",
-    "ogTitle": "What Gwinnett’s 2027 budget could change after 11 p.m. and where the money goes",
-    "ogDescription": "Two crisis clinicians could extend coverage to 2 a.m. ATG compared the police, fire and water budget lines to see what else would change."
+    "title": "Gwinnett County’s 2027 Budget Proposal: Where the Money Goes",
+    "description": "See what Gwinnett County’s proposed $2.65 billion budget would change for police, fire and water services, and how to comment before the January 5 vote.",
+    "ogTitle": "What Gwinnett’s 2027 budget could change after 11 p.m.",
+    "ogDescription": "Two clinicians could keep crisis teams on duty until 2 a.m. See what that would cost and how police, fire and water funding would change.",
+    "ogImage": {
+      "_type": "image",
+      "asset": {
+        "_type": "reference",
+        "_ref": "image-f6429ea93fba34b53647e933c75fd9c7c647bc51-2752x1536-png"
+      },
+      "alt": "Gwinnett County’s proposed 2027 budget on a kitchen table beside a calculator and pencil."
+    }
   },
-  "format": "guide"
+  "format": "guide",
+  "image": {
+    "_type": "image",
+    "asset": {
+      "_type": "reference",
+      "_ref": "image-f6429ea93fba34b53647e933c75fd9c7c647bc51-2752x1536-png"
+    },
+    "alt": "Gwinnett County’s proposed 2027 budget on a kitchen table beside a calculator and pencil."
+  }
 }
