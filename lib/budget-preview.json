@@ -1,182 +1,62 @@
 {
   "_id": "atg-2027-budget-explained",
-  "title": "What Gwinnett’s 2027 budget could change after 11 p.m. and where the money goes",
+  "title": "Gwinnett’s proposed 2027 budget is $2.65 billion. Where would the money go?",
   "section": "local-life",
   "slug": "gwinnett-county-2027-budget-explained",
   "author": {
     "name": "Michael Yang"
   },
   "location": "Gwinnett County",
-  "excerpt": "Two crisis clinicians could extend coverage to 2 a.m. ATG compared the police, fire and water budget lines to see what else would change.",
+  "excerpt": "Gwinnett would spend about $70 million more in 2027. Compare the proposed funding for county services and long-term projects before commissioners vote.",
   "body": [
     {
       "_type": "tldr",
-      "_key": "b1",
+      "_key": "budget-copy-1",
       "heading": "TLDR",
       "points": [
-        "Two proposed clinicians could keep Gwinnett’s crisis teams working until 2 a.m., three hours later than the schedule police described this fall.",
-        "Operations would rise by about $90 million while funding for long-term improvements would fall by about $20 million.",
-        "Residents can speak at the December 15 hearing or comment online through December 31. Commissioners are scheduled to vote January 5."
+        "Gwinnett proposes spending $2.65 billion in 2027, up about $70 million from the budget commissioners adopted for 2026.",
+        "Day-to-day operations would rise by about $90 million. Capital improvements would fall by about $20 million.",
+        "The public hearing is December 15. Residents can comment online through December 31 before the scheduled January 5 vote."
       ]
     },
     {
       "_type": "block",
-      "_key": "b2",
+      "_key": "budget-copy-2",
       "style": "normal",
       "markDefs": [],
       "children": [
         {
           "_type": "span",
-          "_key": "b3",
-          "text": "At 11:30 p.m., a Gwinnett police officer responding to a mental health crisis could have a different option next year: a licensed clinician available to join the call. When Police Chief J.D. McClure made his budget request this fall, those teams finished at 11 p.m. He wanted them available until 2 a.m. The December proposal includes both clinicians he requested.",
+          "_key": "budget-copy-3",
+          "text": "Gwinnett could spend about $70 million more next year and still put less money toward long-term improvements. That’s the part of the proposed 2027 budget you can miss if you only look at the $2.65 billion total. To see where priorities shift, start with the two sides of the county’s ledger.",
           "marks": []
         }
       ]
     },
     {
       "_type": "block",
-      "_key": "b16",
+      "_key": "budget-copy-4",
       "style": "h2",
       "markDefs": [],
       "children": [
         {
           "_type": "span",
-          "_key": "b17",
-          "text": "What would three more hours of crisis coverage cost?",
+          "_key": "budget-copy-5",
+          "text": "Running the county costs more in the 2027 proposal",
           "marks": []
         }
       ]
     },
     {
       "_type": "block",
-      "_key": "b18",
+      "_key": "budget-copy-6",
       "style": "normal",
       "markDefs": [],
       "children": [
         {
           "_type": "span",
-          "_key": "b19",
-          "text": "About $126,000 for two contract clinicians, according to WSB-TV’s October reporting on McClure’s request. His department counted more than 250 calls in 2025 during those late hours where a behavioral health team could have responded. That count tells us how often the gap came up. Other first responders could still answer those calls.",
-          "marks": []
-        }
-      ]
-    },
-    {
-      "_type": "block",
-      "_key": "b4",
-      "style": "h2",
-      "markDefs": [],
-      "children": [
-        {
-          "_type": "span",
-          "_key": "b5",
-          "text": "Which services would gain money?",
-          "marks": []
-        }
-      ]
-    },
-    {
-      "_type": "callout",
-      "_key": "selected-service-lines",
-      "style": "table",
-      "heading": "Three service budgets compared",
-      "body": [
-        {
-          "_type": "block",
-          "_key": "service-row-0",
-          "style": "normal",
-          "markDefs": [],
-          "children": [
-            {
-              "_type": "span",
-              "_key": "b3",
-              "text": "Service budget\n2026 adopted\n2027 proposed\nChange",
-              "marks": []
-            }
-          ]
-        },
-        {
-          "_type": "block",
-          "_key": "service-row-1",
-          "style": "normal",
-          "markDefs": [],
-          "children": [
-            {
-              "_type": "span",
-              "_key": "b3",
-              "text": "Police services¹\n$189.8 million\n$207.7 million\n+$17.9 million",
-              "marks": []
-            }
-          ]
-        },
-        {
-          "_type": "block",
-          "_key": "service-row-2",
-          "style": "normal",
-          "markDefs": [],
-          "children": [
-            {
-              "_type": "span",
-              "_key": "b3",
-              "text": "Fire and emergency services²\n$191.9 million\n$195.2 million\n+$3.3 million",
-              "marks": []
-            }
-          ]
-        },
-        {
-          "_type": "block",
-          "_key": "service-row-3",
-          "style": "normal",
-          "markDefs": [],
-          "children": [
-            {
-              "_type": "span",
-              "_key": "b3",
-              "text": "Water resources³\n$406.5 million\n$396.5 million\n−$10.0 million",
-              "marks": []
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "_type": "block",
-      "_key": "fund-scope",
-      "style": "normal",
-      "markDefs": [],
-      "children": [
-        {
-          "_type": "span",
-          "_key": "b3",
-          "text": "We matched each department line across the two resolutions: ¹ Police Services District, ² Fire and EMS District, and ³ Water and Sewer Operating Fund. Each row covers one department within that fund. Figures are rounded after calculating the changes.",
-          "marks": []
-        }
-      ]
-    },
-    {
-      "_type": "block",
-      "_key": "b14",
-      "style": "normal",
-      "markDefs": [],
-      "children": [
-        {
-          "_type": "span",
-          "_key": "b15",
-          "text": "Police Services alone would rise by about $17.9 million in its district budget. The two clinicians were priced at less than 1% of that increase. So while later crisis coverage is one change residents could notice, it explains only a small piece of the added funding.",
-          "marks": []
-        }
-      ]
-    },
-    {
-      "_type": "block",
-      "_key": "overall",
-      "style": "h2",
-      "markDefs": [],
-      "children": [
-        {
-          "_type": "span",
-          "_key": "b5",
-          "text": "How that fits into the $2.65 billion proposal",
+          "_key": "budget-copy-7",
+          "text": "Chairwoman Nicole Love Hendrickson proposes $2.24 billion for operations, up from $2.15 billion in the budget commissioners adopted for 2026. Operations cover the recurring work residents use throughout the year, from staffing a courtroom to running the water system. The other $411 million would go toward capital improvements, down from $431 million. That’s the part of the budget that pays for longer-lasting assets such as roads and water infrastructure.",
           "marks": []
         }
       ]
@@ -246,121 +126,191 @@
       ]
     },
     {
-      "_type": "callout",
-      "_key": "budget-services",
-      "style": "table",
-      "heading": "Three staffing changes in the proposal",
-      "body": [
-        {
-          "_type": "block",
-          "_key": "b20",
-          "style": "normal",
-          "markDefs": [],
-          "children": [
-            {
-              "_type": "span",
-              "_key": "b21",
-              "text": "Service\nWhat the proposal funds\nWho it affects",
-              "marks": []
-            }
-          ]
-        },
-        {
-          "_type": "block",
-          "_key": "b22",
-          "style": "normal",
-          "markDefs": [],
-          "children": [
-            {
-              "_type": "span",
-              "_key": "b23",
-              "text": "Police behavioral health\nTwo additional clinicians\nPeople experiencing a crisis and the officers responding",
-              "marks": []
-            }
-          ]
-        },
-        {
-          "_type": "block",
-          "_key": "b24",
-          "style": "normal",
-          "markDefs": [],
-          "children": [
-            {
-              "_type": "span",
-              "_key": "b25",
-              "text": "Child advocacy\nOne education advocate linking the courts and Gwinnett County Public Schools\nStudents involved with the court system",
-              "marks": []
-            }
-          ]
-        },
-        {
-          "_type": "block",
-          "_key": "b26",
-          "style": "normal",
-          "markDefs": [],
-          "children": [
-            {
-              "_type": "span",
-              "_key": "b27",
-              "text": "County courts\nTrial teams and support staff for a 12th Superior Court judge and an eighth State Court judge\nPeople with cases before those courts",
-              "marks": []
-            }
-          ]
-        }
-      ]
-    },
-    {
       "_type": "block",
-      "_key": "b28",
-      "style": "normal",
-      "markDefs": [],
-      "children": [
-        {
-          "_type": "span",
-          "_key": "b29",
-          "text": "The court example helps explain why a bigger operating budget can be hard to see from the outside. State legislation added the judges. Gwinnett now has to staff the courtrooms. The staffing announcements explain some of the work ahead, but the county’s summary gives no dollar breakdown for how much of the $90 million would expand services and how much would keep existing ones running.",
-          "marks": []
-        }
-      ]
-    },
-    {
-      "_type": "block",
-      "_key": "b30",
+      "_key": "budget-copy-8",
       "style": "h2",
       "markDefs": [],
       "children": [
         {
           "_type": "span",
-          "_key": "b31",
-          "text": "A closer look at the money around Gwinnett Place",
+          "_key": "budget-copy-9",
+          "text": "Police and fire would gain funding. One water budget line would fall.",
           "marks": []
         }
       ]
     },
     {
       "_type": "block",
-      "_key": "b32",
+      "_key": "budget-copy-10",
       "style": "normal",
       "markDefs": [],
       "children": [
         {
           "_type": "span",
-          "_key": "b33",
-          "text": "On the capital side, a countywide decrease tells you very little about the project you drive past. Take Gwinnett Place Mall. A line that carries the Gwinnett Place name is easy to find in the proposal. Read one column farther and you can see exactly how little it tells you about a construction date.",
+          "_key": "budget-copy-11",
+          "text": "A $90 million increase in operations doesn’t mean every department gets a bigger budget. ATG matched three service lines in the two county resolutions. The police line would rise by nearly $18 million, while the Water Resources line in the water and sewer operating fund would fall by nearly $10 million.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "callout",
+      "_key": "selected-service-lines",
+      "style": "table",
+      "heading": "What would change for police, fire and water?",
+      "body": [
+        {
+          "_type": "block",
+          "_key": "service-row-0",
+          "style": "normal",
+          "markDefs": [],
+          "children": [
+            {
+              "_type": "span",
+              "_key": "b3",
+              "text": "Service budget\n2026 adopted\n2027 proposed\nChange",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "_type": "block",
+          "_key": "service-row-1",
+          "style": "normal",
+          "markDefs": [],
+          "children": [
+            {
+              "_type": "span",
+              "_key": "b3",
+              "text": "Police services\n$189.8 million\n$207.7 million\n+$17.9 million",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "_type": "block",
+          "_key": "service-row-2",
+          "style": "normal",
+          "markDefs": [],
+          "children": [
+            {
+              "_type": "span",
+              "_key": "b3",
+              "text": "Fire and emergency services\n$191.9 million\n$195.2 million\n+$3.3 million",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "_type": "block",
+          "_key": "service-row-3",
+          "style": "normal",
+          "markDefs": [],
+          "children": [
+            {
+              "_type": "span",
+              "_key": "b3",
+              "text": "Water resources\n$406.5 million\n$396.5 million\n−$10.0 million",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "budget-copy-12",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "budget-copy-13",
+          "text": "Each row follows the same department in the same fund across both years. For police, that’s the Police Services District. For fire, it’s the Fire and EMS District. The water row covers operations. A water main replacement funded through the capital budget would sit elsewhere. These three examples show how individual services move within a much bigger spending plan.",
           "marks": []
         }
       ]
     },
     {
       "_type": "block",
-      "_key": "b34",
+      "_key": "budget-copy-14",
+      "style": "h2",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "budget-copy-15",
+          "text": "What would the extra operating money buy?",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "budget-copy-16",
       "style": "normal",
       "markDefs": [],
       "children": [
         {
           "_type": "span",
-          "_key": "b35",
-          "text": "The Gwinnett Place tax allocation district expects $606,648 in investment income in 2027. Its proposed budget assigns $525,000 to Planning and Development and adds the remaining $81,648 to the fund balance, the money the district carries forward. This is a district account. Its budget page gives no demolition contract, start date or mall construction schedule.",
+          "_key": "budget-copy-17",
+          "text": "Some of the new spending follows decisions Gwinnett has already had to plan for. Georgia added a Superior Court judge and a State Court judge in the county. Both take the bench January 1. The proposal includes trial teams and support staff so those courtrooms can operate. It also includes an education advocate to work with the courts and Gwinnett County Public Schools on behalf of students involved with the court system.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "budget-copy-18",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "budget-copy-19",
+          "text": "Other spending would expand an existing service. Gwinnett Police requested two contract clinicians at an estimated $126,000 to extend behavioral health coverage from 11 p.m. to 2 a.m. The chairwoman included the positions. Their estimated cost comes to less than 1% of the $17.9 million increase in the district’s Police Services line. Residents can see what those extra hours would buy. How much of the remaining increase would maintain current service is a fair question for the hearing.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "budget-copy-20",
+      "style": "h2",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "budget-copy-21",
+          "text": "What does a smaller capital budget mean for a project near you?",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "budget-copy-22",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "budget-copy-23",
+          "text": "The $20 million drop compares the amounts budgeted for long-term improvements in two individual years. To see whether a road or park near you is moving forward, look for the project name in the capital plan. The county lists proposed 2027 dollars separately from planned funding for 2028 through 2032. A project can appear in the plan years before a construction crew shows up.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "_type": "block",
+      "_key": "budget-copy-24",
+      "style": "normal",
+      "markDefs": [],
+      "children": [
+        {
+          "_type": "span",
+          "_key": "budget-copy-25",
+          "text": "Gwinnett Place is a good example of why it pays to read the account name. The Gwinnett Place tax allocation district expects $606,648 in investment income. Of that, $525,000 would go to Planning and Development and $81,648 would stay in the district’s balance. If you drive past the old mall, the question you probably have is when work starts. This district budget gives no construction date.",
           "marks": []
         }
       ]
@@ -389,42 +339,42 @@
     },
     {
       "_type": "block",
-      "_key": "b38",
+      "_key": "budget-copy-26",
       "style": "h2",
       "markDefs": [],
       "children": [
         {
           "_type": "span",
-          "_key": "b39",
-          "text": "What to ask before the January vote",
+          "_key": "budget-copy-27",
+          "text": "How to weigh in before the vote",
           "marks": []
         }
       ]
     },
     {
       "_type": "block",
-      "_key": "b40",
+      "_key": "budget-copy-28",
       "style": "normal",
       "markDefs": [],
       "children": [
         {
           "_type": "span",
-          "_key": "b41",
-          "text": "For police, residents already have a specific promise to follow: when would the later shifts start, and how many calls would the teams handle after 11 p.m.? For water customers, the question is different. What work accounts for the nearly $10 million decrease in the Water Resources line, and when would customers notice it?",
+          "_key": "budget-copy-29",
+          "text": "If you have one question for commissioners, make it specific to the service you use. For a project, ask what the 2027 dollars would pay for: design, land or construction. For an operating increase, ask how much would pay for today’s level of service and how much would change what residents receive.",
           "marks": []
         }
       ]
     },
     {
       "_type": "block",
-      "_key": "b42",
+      "_key": "budget-copy-30",
       "style": "normal",
       "markDefs": [],
       "children": [
         {
           "_type": "span",
-          "_key": "b43",
-          "text": "You can put your question to commissioners at 6 p.m. Tuesday, December 15, at the Gwinnett Justice and Administration Center auditorium, 75 Langley Drive in Lawrenceville. If you can’t make the hearing, the county accepts online comments until 11:45 p.m. December 31. The adoption vote is scheduled for January 5, 2027.",
+          "_key": "budget-copy-31",
+          "text": "The public hearing is Tuesday, December 15 at 6 p.m. in the auditorium of the Gwinnett Justice and Administration Center, 75 Langley Drive in Lawrenceville. Online comments are open until 11:45 p.m. December 31. Commissioners are scheduled to vote January 5, 2027.",
           "marks": []
         }
       ]
@@ -454,23 +404,23 @@
     {
       "_type": "faq",
       "_key": "budget-faq",
-      "heading": "Gwinnett budget FAQ",
+      "heading": "Gwinnett County budget FAQ",
       "items": [
         {
           "_type": "object",
-          "_key": "b46",
-          "question": "Has Gwinnett approved the 2027 budget?",
+          "_key": "budget-copy-32",
+          "question": "Has Gwinnett adopted the 2027 budget?",
           "answer": [
             {
               "_type": "block",
-              "_key": "b47",
+              "_key": "budget-copy-33",
               "style": "normal",
               "markDefs": [],
               "children": [
                 {
                   "_type": "span",
-                  "_key": "b48",
-                  "text": "As of December 2, 2026, commissioners are reviewing the chairwoman’s proposal. The adoption vote is scheduled for January 5, 2027.",
+                  "_key": "budget-copy-34",
+                  "text": "As of December 2, 2026, the $2.65 billion figure is the chairwoman’s proposal. Commissioners are scheduled to vote January 5, 2027.",
                   "marks": []
                 }
               ]
@@ -479,19 +429,19 @@
         },
         {
           "_type": "object",
-          "_key": "b49",
-          "question": "Does the $70 million increase tell me how much my property tax bill will change?",
+          "_key": "budget-copy-35",
+          "question": "Why does the total rise by $70 million if operations rise by $90 million?",
           "answer": [
             {
               "_type": "block",
-              "_key": "b50",
+              "_key": "budget-copy-36",
               "style": "normal",
               "markDefs": [],
               "children": [
                 {
                   "_type": "span",
-                  "_key": "b51",
-                  "text": "The $70 million compares two countywide spending plans. It gives no dollar amount for an individual homeowner’s bill.",
+                  "_key": "budget-copy-37",
+                  "text": "The proposed capital budget falls by about $20 million. Combine that decrease with the operating increase and the overall budget rises by about $70 million. These comparisons use the county’s rounded figures.",
                   "marks": []
                 }
               ]
@@ -500,19 +450,19 @@
         },
         {
           "_type": "object",
-          "_key": "b52",
-          "question": "Does the $20 million capital decrease mean my local project is delayed?",
+          "_key": "budget-copy-38",
+          "question": "Can I use the budget increase to estimate my property tax bill?",
           "answer": [
             {
               "_type": "block",
-              "_key": "b53",
+              "_key": "budget-copy-39",
               "style": "normal",
               "markDefs": [],
               "children": [
                 {
                   "_type": "span",
-                  "_key": "b54",
-                  "text": "The countywide total combines many projects. To check a particular road or park, look for its project name, funding year and latest county schedule.",
+                  "_key": "budget-copy-40",
+                  "text": "The $70 million is the change in planned county spending across all funding sources. It doesn’t tell you how much a particular homeowner would owe.",
                   "marks": []
                 }
               ]
@@ -521,19 +471,19 @@
         },
         {
           "_type": "object",
-          "_key": "b55",
-          "question": "Can I comment without attending the hearing?",
+          "_key": "budget-copy-41",
+          "question": "How can I check whether a local project has funding next year?",
           "answer": [
             {
               "_type": "block",
-              "_key": "b56",
+              "_key": "budget-copy-42",
               "style": "normal",
               "markDefs": [],
               "children": [
                 {
                   "_type": "span",
-                  "_key": "b57",
-                  "text": "Yes. Gwinnett County’s online budget comment form is open until 11:45 p.m. on December 31, 2026.",
+                  "_key": "budget-copy-43",
+                  "text": "Find the project or its funding program in the county’s capital plan and check the 2027 column. The separate 2028 through 2032 figures cover later years. Ask the responsible department for the project schedule.",
                   "marks": []
                 }
               ]
@@ -544,13 +494,13 @@
     },
     {
       "_type": "block",
-      "_key": "b58",
+      "_key": "budget-copy-44",
       "style": "h2",
       "markDefs": [],
       "children": [
         {
           "_type": "span",
-          "_key": "b59",
+          "_key": "budget-copy-45",
           "text": "Sources and methodology",
           "marks": []
         }
@@ -558,14 +508,14 @@
     },
     {
       "_type": "block",
-      "_key": "b60",
+      "_key": "budget-copy-46",
       "style": "normal",
       "markDefs": [],
       "children": [
         {
           "_type": "span",
-          "_key": "b61",
-          "text": "ATG compared the 2026 adopted budget with the 2027 proposal released December 1. Changes are rounded to the nearest million using the county’s headline figures. The Gwinnett Place figures come from the district’s own budget schedule.",
+          "_key": "budget-copy-47",
+          "text": "ATG compared the adopted 2026 and proposed 2027 resolutions. Countywide changes use the county’s rounded summaries. We calculated department changes from the full dollar amounts before rounding them for the table. Both years are spending plans. WSB-TV reported the police chief’s estimate for the clinicians during budget review.",
           "marks": []
         }
       ]
@@ -704,10 +654,10 @@
     }
   ],
   "seo": {
-    "title": "Gwinnett County’s 2027 Budget Proposal: Where the Money Goes",
-    "description": "See what Gwinnett County’s proposed $2.65 billion budget would change for police, fire and water services, and how to comment before the January 5 vote.",
-    "ogTitle": "What Gwinnett’s 2027 budget could change after 11 p.m.",
-    "ogDescription": "Two clinicians could keep crisis teams on duty until 2 a.m. See what that would cost and how police, fire and water funding would change.",
+    "title": "Gwinnett County’s proposed 2027 budget, explained",
+    "description": "Compare Gwinnett County’s $2.65 billion proposal with its 2026 budget. See what changes for police, fire, water and capital projects, and how to comment.",
+    "ogTitle": "Where would Gwinnett’s $2.65 billion budget go in 2027?",
+    "ogDescription": "County operations would get about $90 million more. Long-term improvements would get about $20 million less. Here’s how those changes reach local services.",
     "ogImage": {
       "_type": "image",
       "asset": {
