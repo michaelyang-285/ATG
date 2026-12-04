@@ -49,7 +49,7 @@ export default async function Deals() {
           </div>
           {row.deal.image && <img className="offer-photo" src={row.deal.image} alt="" width={600} height={450} />}
           <div className="offer-copy">
-            <DealDetails deal={{...row.deal, image:undefined}} />
+            <DealDetails deal={row.deal} />
           </div>
         </article>
       ))}</section>}

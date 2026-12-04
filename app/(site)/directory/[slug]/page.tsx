@@ -1,5 +1,6 @@
 import ListingLogo from "@/components/ListingLogo";
 import DealDetails from "@/components/DealDetails";
+import { DirectionIcon } from "@/components/DirectionIcon";
 import AtgVerified from "@/components/AtgVerified";
 import {upcomingListingEvents, occurrencePath} from "@/lib/events";
 import {activeDeal} from "@/lib/directory/deal";
@@ -61,6 +62,8 @@ export default async function Page({params}:Props) {
   const phoneLabel = phone?.replace(/^(?:\+?1[ .-]?)?\(?(\d{3})\)?[ .-]?(\d{3})[ .-]?(\d{4})$/, "($1) $2-$3");
   const events=b.premium ? await upcomingListingEvents(b._id) : [];
   const deal = activeDeal(b.deal);
+  const imagePath = deal?.image;
+  const offerImage = safeUrl(imagePath?.startsWith("/") ? "https://allthingsgwinnett.com" + imagePath : imagePath);
   const booking = safeUrl(b.booking);
   const otherSocial = safeUrl(b.social);
   const socials = networks.flatMap(n=>{
@@ -72,13 +75,37 @@ export default async function Page({params}:Props) {
     {demo ? <p className="story-label">Sample profile · Fictional business</p> : <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(listingSchema(b)).replace(/</g,"\\u003c")}}/>}
     <nav aria-label="Breadcrumb">{listingCrumbs(b).map((crumb,index,crumbs)=><span key={crumb.path}>{index>0 && <span aria-hidden="true"> / </span>}{index===crumbs.length-1 ? <span aria-current="page">{crumb.name}</span> : <Link className="text-link" href={crumb.path}>{crumb.name}</Link>}</span>)}</nav>
     <header className="listing-heading">
-      <ListingLogo src={photo} size={112} />
-      <div><p className="story-label">{b.category || "Community directory"}</p>{b.providerType === "independent" && <IndependentProBadge />}<h1>{branchName(b)}</h1>{b.premium && <AtgVerified/>}
-      {!b.branch && b.neighborhood && <p>{b.neighborhood}</p>}{website && <a className="button button-orange" href={website}>{instagramWebsite ? "Go to Instagram" : "Visit website"} <span aria-hidden="true">↗</span></a>}</div>
+      <ListingLogo src={photo} size={88} />
+      <div className="listing-identity">
+        <h1>{branchName(b)}</h1>
+        <div className="listing-meta">
+          <span>{b.category || "Community directory"}</span>
+          {!b.branch && b.neighborhood && <span>{b.neighborhood}</span>}
+          {b.premium && <AtgVerified/>}
+          {b.providerType === "independent" && <IndependentProBadge/>}
+        </div>
+      </div>
+      {website && <a className="listing-website" href={website}>
+        {instagramWebsite ? "Go to Instagram" : "Visit website"} <DirectionIcon external />
+      </a>}
     </header>
-    <div className="listing-columns"><section><h2>About {b.name}</h2><p className="listing-summary">{b.summary}</p>
-      <div className="listing-tags">{tags.map(tag=><span key={tag}>{tag}</span>)}</div>
-      {deal && <section><h2>{deal.title}</h2><DealDetails deal={deal}/><Link href="/deals">More Gwinnett Deals</Link></section>}
+    <div className="listing-columns"><div className="listing-body">
+      <section aria-labelledby="listing-about"><h2 id="listing-about">About {b.name}</h2>
+        <p className="listing-summary">{b.summary}</p>
+        {tags.length>0 && <ul className="listing-tags" aria-label="Categories and services">{tags.map(tag=><li key={tag}>{tag}</li>)}</ul>}
+      </section>
+      {deal && <section className="listing-promotions" id="deals" aria-labelledby="listing-promotions-title">
+        <h2 id="listing-promotions-title">Deals &amp; promotions</h2>
+        <article className="listing-offer" aria-labelledby="listing-offer-title">
+          <h3 id="listing-offer-title">{deal.title}</h3>
+          <div className="listing-offer-details"><DealDetails deal={deal}/></div>
+          {offerImage && <a className="listing-offer-image" href={offerImage}
+            aria-label={`View full offer image for ${deal.title}`}>
+            <img src={offerImage} width={600} height={450} alt="" />
+          </a>}
+        </article>
+        <Link className="listing-deals-link" href="/deals">All Gwinnett deals <DirectionIcon /></Link>
+      </section>}
       {events.length>0 && <section><h2>Upcoming events</h2><ul>{events.map(e=><li key={e._id+e.startsAt}><Link href={occurrencePath(e)}>{e.title}</Link> · {e.day}</li>)}</ul></section>}
       {coverage.length>0 && <section className="directory-coverage"><h2>On All Things Gwinnett</h2>
         <ul>{coverage.map(piece=><li key={piece._id}><Link href={storyHref(piece)}>
@@ -87,7 +114,7 @@ export default async function Page({params}:Props) {
         </Link></li>)}</ul>
       </section>}
       {!!b.gallery?.length && <ListingGallery name={b.name} photos={b.gallery} />}
-    </section><aside><h2>Listing details</h2>
+    </div><aside aria-labelledby="listing-details"><h2 id="listing-details">Listing details</h2>
       {[[ "City or service area",b.neighborhood],["Address",b.address]].map(([label,value])=>value && <p key={label}><strong>{label}</strong><br/>{value}</p>)}
       <OperatingHours week={b.weeklyHours} legacy={b.hours} />
       {(phone || booking) && <section className="listing-contact">
