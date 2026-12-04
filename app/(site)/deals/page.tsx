@@ -41,7 +41,7 @@ export default async function Deals() {
       {offers.map(row => (
         <article key={row._id} className="offer-card">
           <div className="offer-heading">
-            <h3>{row.deal.title}</h3>
+            <h3><Link href={listingPath(row.slug)} className="hover:underline focus-visible:underline">{row.deal.title}</Link></h3>
             <Link className="deals-business" href={listingPath(row.slug)}>
               <ListingLogo src={row.logo} size={28} loading="lazy" />
               <span>{row.name}</span>
