@@ -79,7 +79,7 @@
 .listing-website { justify-self: start; text-decoration: underline; }
 .listing-promotions {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
-  gap: .5rem 1rem; margin-block-end: clamp(2rem, 4vw, 3.5rem); scroll-margin-top: 6rem;
+  gap: .5rem 1rem; scroll-margin-top: 6rem;
 }
 .listing-promotions h2, .listing-columns h2 { font-size: clamp(1.4rem, 2.2vw, 1.85rem); }
 .listing-deals-link { grid-area: 1 / 2; justify-self: end; color: var(--text-orange); }
@@ -121,7 +121,7 @@
   display: grid; grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr);
   gap: clamp(1.5rem, 5vw, 5rem); align-items: start;
 }
-.listing-body { display: grid; gap: 2rem; }
+.listing-body { display: grid; min-width: 0; gap: 2rem; container: listing-body / inline-size; }
 .listing-summary { margin-top: .8rem; white-space: pre-line; font-size: 1.1rem; line-height: 1.65; }
 .listing-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .listing-tags li { padding: .15rem .65rem; border-radius: 4px; background: var(--surface); font-size: .88rem; }
@@ -145,14 +145,16 @@ html:has(.listing-lightbox[open]) { overflow: hidden; }
   .listing-website { grid-column: 2; }
   .listing-meta { gap: .25rem .55rem; }
   .listing-meta > span + span { padding-inline-start: .55rem; }
-  .listing-offer:has(.listing-offer-image) { grid-template-columns: minmax(0, 1fr) clamp(4.25rem, 18vw, 7rem); }
-  .listing-offer { column-gap: .85rem; }
-  .listing-offer-image { grid-area: 1 / 2; align-self: start; }
-  .listing-offer-details { grid-column: 1 / -1; }
   .listing-columns { grid-template-columns: minmax(0, 1fr); }
   .listing-columns aside { border-inline-start: 0; border-top: 1px solid var(--rule); padding: 1.5rem 0 0; }
 }
-@media (max-width: 420px) {
+@container listing-body (max-width: 38rem) {
+  .listing-offer:has(.listing-offer-image) { grid-template-columns: minmax(0, 1fr) clamp(4.25rem, 18cqi, 7rem); }
+  .listing-offer { column-gap: .85rem; }
+  .listing-offer-image { grid-area: 1 / 2; align-self: start; }
+  .listing-offer-details { grid-column: 1 / -1; }
+}
+@container listing-body (max-width: 26.25rem) {
   .listing-promotions { grid-template-columns: minmax(0, 1fr); }
   .listing-deals-link { grid-area: 3 / 1; justify-self: start; }
   .listing-offer { padding: 1.1rem; }
