@@ -17,6 +17,11 @@ export function navigation(): NavItem[] {
       children: [],
     },
     {
+      label: "Deals",
+      href: "/deals",
+      children: [],
+    },
+    {
       label: "Events",
       href: "/events",
       // Keep specialty calendars on the Events Calendar page.
