@@ -21,7 +21,10 @@ export const metadata = landingPageMetadata({
 });
 
 export default async function Deals() {
-  const offers = (await directoryPublic()).filter(row => activeDeal(row.deal));
+  const featuredListing = "6da3ee14-3974-4c98-be94-5dd7771b7d5c"; // 285 Marketing
+  const offers = (await directoryPublic())
+    .filter(row => activeDeal(row.deal))
+    .sort((a, b) => Number(b._id === featuredListing) - Number(a._id === featuredListing));
   return <main id="main" className="site-width deals-front">
     <header className="deals-hero">
       <div className="deals-intro">
