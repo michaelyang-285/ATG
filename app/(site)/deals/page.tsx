@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import ListingLogo from "@/components/ListingLogo";
 import DealDetails from "@/components/DealDetails";
 import { DirectionIcon } from "@/components/DirectionIcon";
 import { activeDeal } from "@/lib/directory/deal";
@@ -37,10 +38,19 @@ export default async function Deals() {
         sizes="(max-width: 700px) 100vw, 48vw" priority alt="A bakery employee hands a customer a paper bag across the counter." />
     </header>
     {offers.length > 0 && <section className="deals-offers" id="current-offers"><h2>Current offers</h2>
-      {offers.map(row => <article key={row._id} className="offer-card">{row.deal.image && <img className="offer-photo" src={row.deal.image} alt="" width={600} height={450}/>}<div className="offer-copy"><h3>{row.deal.title}</h3>
-        <Link className="deals-business" href={listingPath(row.slug)}>{row.name}</Link>
-        <DealDetails deal={{...row.deal,image:undefined}} /></div>
-      </article>)}</section>}
+      {offers.map(row => (
+        <article key={row._id} className="offer-card">
+          <Link className="deals-business" href={listingPath(row.slug)}>
+            <ListingLogo src={row.logo} size={44} loading="lazy" />
+            <span>{row.name}</span>
+          </Link>
+          {row.deal.image && <img className="offer-photo" src={row.deal.image} alt="" width={600} height={450} />}
+          <div className="offer-copy">
+            <h3>{row.deal.title}</h3>
+            <DealDetails deal={{...row.deal, image:undefined}} />
+          </div>
+        </article>
+      ))}</section>}
     <section className="deals-membership" aria-labelledby="business-offer">
       <div className="deals-pitch"><h2 id="business-offer">Put your offer in front of Gwinnett.</h2>
         <p>A paid ATG directory listing lets your business publish one active deal at a time. You choose the offer, the dates, and how neighbors redeem it.</p>
