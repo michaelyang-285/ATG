@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import { hasActiveDirectoryPlan } from "@/lib/directory/paid-status";
-import { syncDirectorySubscription } from "@/lib/directory/subscription";
+import { confirmDirectoryCheckout } from "@/lib/directory/subscription";
 import { db, owner, human, respond, Failure } from "@/lib/directory/server";
 
 export function GET(req: Request) {
@@ -17,16 +17,8 @@ export function GET(req: Request) {
     if (!data.checkout_session) return { completed: false };
 
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
-    const session = await stripe.checkout.sessions.retrieve(data.checkout_session, {
-      expand: ["subscription.latest_invoice"],
-    });
-    if (session.mode !== "subscription" || session.status !== "complete" || session.payment_status !== "paid" ||
-        session.client_reference_id !== data.id || !session.subscription || typeof session.subscription === "string")
-      return { completed: false };
-
-    const completed = await syncDirectorySubscription(session.subscription, {
-      id: session.id, listingId: data.id, ownerId: user.id,
-    });
+    const session = await stripe.checkout.sessions.retrieve(data.checkout_session);
+    const completed = await confirmDirectoryCheckout(stripe, session, data.id, user.id);
     return { completed };
   });
 }
@@ -34,7 +26,7 @@ export function POST(req: Request) {
   return respond(async () => {
     await human();
     const user = await owner(req),
-      { id } = await req.json();
+      { id, purpose } = await req.json();
     const table = db().from("directory_entries");
     const { data, error } = await table
       .select(
@@ -46,7 +38,7 @@ export function POST(req: Request) {
     if (error || !data)
       throw new Failure(409, "Your listing must be approved before upgrading.");
     const managesSubscription = !!(data.subscription_id && data.billing_customer);
-    if (hasActiveDirectoryPlan(data.premium_until) && !managesSubscription)
+    if (hasActiveDirectoryPlan(data.premium_until) && (!managesSubscription || purpose === "listing"))
       return { completed: true };
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
     const home = new URL("/account", process.env.DIRECTORY_SITE_URL!).href;
@@ -72,11 +64,9 @@ export function POST(req: Request) {
       );
       if (prior.mode === "subscription" && prior.status === "open" && prior.amount_subtotal === 1200)
         return { url: prior.url };
-      if (prior.mode === "subscription" && prior.status === "complete")
-        throw new Failure(
-          409,
-          "Payment is processing. Refresh your account shortly.",
-        );
+      if (prior.mode === "subscription" && prior.status === "complete") {
+        return { submitted: true };
+      }
       if (prior.status === "open")
         await stripe.checkout.sessions.expire(prior.id);
     }
