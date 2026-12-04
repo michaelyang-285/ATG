@@ -1,6 +1,6 @@
 import { notifySubmission } from "@/lib/submission-alerts";
 import Stripe from "stripe";
-import { syncDirectorySubscription } from "@/lib/directory/subscription";
+import { confirmDirectoryCheckout, syncDirectorySubscription } from "@/lib/directory/subscription";
 import { db, respond, Failure } from "@/lib/directory/server";
 export function POST(req: Request) {
   return respond(async () => {
@@ -36,17 +36,30 @@ export function POST(req: Request) {
         await notifySubmission("profile", id);
       }
     }
-    const object = event.data.object;
-    let subscriptionId: string | null = null;
-    if (event.type==="checkout.session.completed" && object.object==="checkout.session" && typeof object.subscription==="string") subscriptionId=object.subscription;
-    if (event.type.startsWith("customer.subscription.") && object.object==="subscription") subscriptionId=object.id;
-    if (event.type==="invoice.paid" && object.object==="invoice") {
-      const sub=object.parent?.subscription_details?.subscription;
-      if(typeof sub==="string") subscriptionId=sub;
-    }
-    if(subscriptionId) {
-      const sub=await stripe.subscriptions.retrieve(subscriptionId,{expand:["latest_invoice"]});
-      await syncDirectorySubscription(sub);
+    try {
+      if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+        const session = event.data.object;
+        if (session.mode === "subscription" && session.client_reference_id)
+          await confirmDirectoryCheckout(stripe, session, session.client_reference_id);
+      } else if (event.type === "invoice.paid") {
+        const invoice = event.data.object;
+        const sub = invoice.parent?.subscription_details?.subscription;
+        if (sub && invoice.status === "paid") {
+          const current = await stripe.subscriptions.retrieve(typeof sub === "string" ? sub : sub.id);
+          await syncDirectorySubscription(current, invoice.id);
+        }
+      } else if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
+        const subscription = event.data.object;
+        if (subscription.metadata.plan === "atg_annual") {
+          const current = await stripe.subscriptions.retrieve(subscription.id);
+          await syncDirectorySubscription(current);
+        }
+      }
+    } catch (error) {
+      // Record the provider error code without customer details, keys or request payloads.
+      console.error("Directory billing notification failed", event.type, event.id,
+        error && typeof error === "object" && "code" in error ? error.code : "unknown");
+      throw error;
     }
     return { ok: true };
   });

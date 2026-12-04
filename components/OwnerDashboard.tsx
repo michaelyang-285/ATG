@@ -98,7 +98,7 @@ export default function OwnerDashboard() {
     [rows, setRows] = useState<Row[]>([]),
     [canOpenQueue, setCanOpenQueue] = useState(false);
   const [form, setForm] = useState<Draft | null>(null),
-    [checkout, setCheckout] = useState<{id: string; url?: string} | null>(null),
+    [checkout, setCheckout] = useState<{id: string; url?: string; purpose?: "listing" | "billing"; confirming?: boolean; waiting?: boolean} | null>(null),
     [uploadIssue, setUploadIssue] = useState<{field: "logo" | "gallery"; message: string} | null>(null),
     [step,setStep]=useState(0),
     [progress,setProgress]=useState<Progress[]>([]),
@@ -188,12 +188,14 @@ export default function OwnerDashboard() {
     if (!listingId) return;
 
     const controller = new AbortController();
+    setCheckout({ id: listingId, confirming: true });
+    setMsg("");
     async function confirmPayment() {
       for (let attempt = 0; attempt < 20 && !controller.signal.aborted; attempt++) {
         const response = await fetch("/api/directory/checkout?" + new URLSearchParams({id:listingId!}), {
           headers: {Authorization:"Bearer " + accessToken}, cache:"no-store", signal:controller.signal
         });
-        if (!response.ok) return false;
+        if (!response.ok) throw Error("Payment status unavailable");
         if ((await response.json()).completed) return true;
         await new Promise(resolve => setTimeout(resolve, 1500));
       }
@@ -203,16 +205,16 @@ export default function OwnerDashboard() {
       .then(async completed => {
         if (controller.signal.aborted) return;
         if (!completed) {
-          setMsg("We’re waiting for payment confirmation. Refresh your listing status in a moment.");
+          setCheckout({ id: listingId, waiting: true });
           return;
         }
         const data = await refresh();
         if (controller.signal.aborted) return;
         const row = (data.rows as Row[]).find(r => r.id === listingId);
-        if (row?.contact.onboarding) {
-          edit(row,"paid",data.progress);
-          history.replaceState(history.state,"","/account");
-        }
+        setCheckout(null);
+        if (row?.contact.onboarding) edit(row,"paid",data.progress);
+        else setMsg("Your paid listing is active.");
+        history.replaceState(history.state,"","/account");
         const { gtag } = window as Window & {
           gtag?: (command: "event", name: string, params: { value: number; currency: string }) => void;
         };
@@ -233,7 +235,10 @@ export default function OwnerDashboard() {
         gtag("event", "directory_upgrade", { value: 9, currency: "USD" });
       })
       .catch(() => {
-        // Analytics must not interrupt the listing dashboard.
+        if (!controller.signal.aborted && new URLSearchParams(location.search).has("payment")) {
+          setCheckout({ id: listingId, waiting: true });
+          setMsg("We couldn’t check your payment status just now.");
+        }
       });
     return () => controller.abort();
   }, [session?.access_token]);
@@ -357,13 +362,11 @@ export default function OwnerDashboard() {
       }
     });
   }
-  async function openCheckout(id: string) {
-    setCheckout({id});
-    const {url, completed} = await api("checkout", {id});
-    if (completed) {
-      setCheckout(null);
-      await refresh();
-      setMsg("This listing already has an active paid plan.");
+  async function openCheckout(id: string, purpose: "listing" | "billing" = "listing") {
+    setCheckout({id, purpose});
+    const {url, completed, submitted} = await api("checkout", {id, purpose});
+    if (submitted || completed) {
+      window.location.assign("/account?" + new URLSearchParams({ payment: "returned", listing: id }));
       return;
     }
     if (!url) throw Error("Stripe Checkout couldn’t open. Please try again.");
@@ -469,12 +472,16 @@ export default function OwnerDashboard() {
       {checkout ? (
         <section className="checkout-handoff" aria-label="Listing payment">
           <p>Your listing is saved.</p>
+          {checkout.confirming && <p role="status">Checking your payment with Stripe…</p>}
+          {checkout.waiting && <p role="status">{msg || "We’re waiting for Stripe to confirm your payment."} You can check again without making another payment.</p>}
           {busy && <p role="status">Opening Stripe Checkout…</p>}
-          {msg && <p role="alert" className="wizard-error">{msg}</p>}
+          {msg && !checkout.waiting && <p role="alert" className="wizard-error">{msg}</p>}
           <div className="submission-actions">
-            {checkout.url ? <a className="button button-orange" href={checkout.url}>Open Stripe Checkout</a>
-              : !busy && <button className="primary-action" onClick={() => run(() => openCheckout(checkout.id))}>Retry checkout</button>}
-            {!busy && <button type="button" onClick={() => run(async () => { await refresh(); setCheckout(null); })}>Back to my listings</button>}
+            {checkout.waiting ? <button className="primary-action" onClick={() => window.location.reload()}>Check payment status</button>
+              : checkout.confirming ? null : checkout.url ? <a className="button button-orange" href={checkout.url}>Open Stripe Checkout</a>
+              : !busy && <button className="primary-action" onClick={() => run(() => openCheckout(checkout.id, checkout.purpose))}>Continue to checkout</button>}
+            {(checkout.waiting || checkout.confirming) ? <a className="button" href="/account">Back to my listings</a>
+              : !busy && <button type="button" onClick={() => run(async () => { await refresh(); setCheckout(null); })}>Back to my listings</button>}
           </div>
         </section>
       ) : !form ? (
@@ -526,7 +533,7 @@ export default function OwnerDashboard() {
                   {!r.contact.onboarding && r.status==="unpaid" && r.contact.tier==="paid" && !hasActiveDirectoryPlan(r.premium_until) && <button disabled={busy} onClick={()=>run(()=>openCheckout(r.id))}>Continue paid signup · $12/year</button>}
                   {!r.contact.onboarding && r.status==="unpaid"&&<Completion completed={sections.length+1}/>}
                   {r.billing && r.premium_until && <p>Paid listing through {new Date(r.premium_until).toLocaleDateString("en-US")}</p>}
-                  {r.billing && <button disabled={busy} onClick={()=>run(()=>openCheckout(r.id))}>Manage billing</button>}
+                  {r.billing && <button disabled={busy} onClick={()=>run(()=>openCheckout(r.id, "billing"))}>Manage billing</button>}
                   {r.review_note && <p>{r.review_note}</p>}
                   {r.deletion_due_at && <p>Hidden from the directory. Scheduled for deletion by {dueDate(r.deletion_due_at)}.</p>}
                   <div className="owner-listing-actions">
