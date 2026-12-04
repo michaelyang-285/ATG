@@ -40,13 +40,15 @@ export default async function Deals() {
     {offers.length > 0 && <section className="deals-offers" id="current-offers"><h2>Current offers</h2>
       {offers.map(row => (
         <article key={row._id} className="offer-card">
-          <Link className="deals-business" href={listingPath(row.slug)}>
-            <ListingLogo src={row.logo} size={44} loading="lazy" />
-            <span>{row.name}</span>
-          </Link>
+          <div className="offer-heading">
+            <h3>{row.deal.title}</h3>
+            <Link className="deals-business" href={listingPath(row.slug)}>
+              <ListingLogo src={row.logo} size={28} loading="lazy" />
+              <span>{row.name}</span>
+            </Link>
+          </div>
           {row.deal.image && <img className="offer-photo" src={row.deal.image} alt="" width={600} height={450} />}
           <div className="offer-copy">
-            <h3>{row.deal.title}</h3>
             <DealDetails deal={{...row.deal, image:undefined}} />
           </div>
         </article>
