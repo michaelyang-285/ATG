@@ -1,4 +1,5 @@
 import type { DirectoryDeal } from "@/lib/directory/deal";
+import { DirectionIcon } from "@/components/DirectionIcon";
 
 function dateLabel(day: string) {
   if (!Number.isFinite(Date.parse(day))) return day;
@@ -15,7 +16,7 @@ export default function DealDetails({deal}: {deal: DirectoryDeal}) {
     {deal.description && <p className="offer-description">{deal.description}</p>}
     {deal.terms.trim() && !termsAreLink && <p className="offer-terms"><strong>How to redeem</strong><br/>{deal.terms}</p>}
     {deal.code && <p className="offer-code">Promo code <strong>{deal.code}</strong></p>}
-    {deal.link && <p><a className="button button-orange offer-cta" href={deal.link} target="_blank" rel="noopener noreferrer">{termsAreLink && deal.terms.startsWith("Sign up") ? "Sign up for this deal" : "Get this deal"} <span aria-hidden="true">↗</span></a></p>}
+    {deal.link && <p><a className="button button-orange offer-cta" href={deal.link} target="_blank" rel="noopener noreferrer">{termsAreLink && deal.terms.startsWith("Sign up") ? "Sign up for this deal" : "Get this deal"} <DirectionIcon external /></a></p>}
     {deal.channel && href && <a className="button button-orange" href={href} target={deal.channel === "social" ? "_blank" : undefined} rel="noopener noreferrer">
       {deal.channel === "call" ? "Call the business" : deal.channel === "email" ? "Email the business" : "Reach out on social media"}
     </a>}
