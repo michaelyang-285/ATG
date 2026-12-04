@@ -169,23 +169,23 @@ export default async function Page({params}:Props) {
         {instagramWebsite ? "Go to Instagram" : "Visit website"} <DirectionIcon external />
       </a>}
     </header>
-    {deal && <section className="listing-promotions" id="deals" aria-labelledby="listing-promotions-title">
-      <h2 id="listing-promotions-title">Deals &amp; promotions</h2>
-      <article className="listing-offer" aria-labelledby="listing-offer-title">
-        <h3 id="listing-offer-title">{deal.title}</h3>
-        <div className="listing-offer-details"><DealDetails deal={deal}/></div>
-        {offerImage && <a className="listing-offer-image" href={offerImage}
-          aria-label={`View full offer image for ${deal.title}`}>
-          <img src={offerImage} width={600} height={450} alt="" />
-        </a>}
-      </article>
-      <Link className="listing-deals-link" href="/deals">All Gwinnett deals <DirectionIcon /></Link>
-    </section>}
     <div className="listing-columns"><div className="listing-body">
       <section aria-labelledby="listing-about"><h2 id="listing-about">About {b.name}</h2>
         <p className="listing-summary">{b.summary}</p>
         {tags.length>0 && <ul className="listing-tags" aria-label="Categories and services">{tags.map(tag=><li key={tag}>{tag}</li>)}</ul>}
       </section>
+      {deal && <section className="listing-promotions" id="deals" aria-labelledby="listing-promotions-title">
+        <h2 id="listing-promotions-title">Deals &amp; promotions</h2>
+        <article className="listing-offer" aria-labelledby="listing-offer-title">
+          <h3 id="listing-offer-title">{deal.title}</h3>
+          <div className="listing-offer-details"><DealDetails deal={deal}/></div>
+          {offerImage && <a className="listing-offer-image" href={offerImage}
+            aria-label={`View full offer image for ${deal.title}`}>
+            <img src={offerImage} width={600} height={450} alt="" />
+          </a>}
+        </article>
+        <Link className="listing-deals-link" href="/deals">All Gwinnett deals <DirectionIcon /></Link>
+      </section>}
       {events.length>0 && <section><h2>Upcoming events</h2><ul>{events.map(e=><li key={e._id+e.startsAt}><Link href={occurrencePath(e)}>{e.title}</Link> · {e.day}</li>)}</ul></section>}
       {coverage.length>0 && <section className="directory-coverage"><h2>On All Things Gwinnett</h2>
         <ul>{coverage.map(piece=><li key={piece._id}><Link href={storyHref(piece)}>
