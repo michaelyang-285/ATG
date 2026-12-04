@@ -35,10 +35,90 @@ const sample = {
   ],
   publicPhone:"(770) 555-0142"
 };
+const reviewListing: NonNullable<Awaited<ReturnType<typeof getListing>>> = {
+  "_id": "6da3ee14-3974-4c98-be94-5dd7771b7d5c",
+  "source": "local",
+  "slug": "285-marketing",
+  "name": "285 Marketing",
+  "summary": "285 Marketing helps small businesses in Gwinnett County and metro Atlanta get found online and turn local interest into calls, bookings, and sales. We bring enterprise marketing experience to local business owners, whether you run a restaurant in Duluth, a salon in Lawrenceville, or a home service business in Buford. We design and build websites, improve your visibility on Google and in AI search, and create photos and videos that show local customers what you offer. We also set up practical AI tools that help your team create content, follow up with leads, and spend less time on repetitive work.",
+  "category": "Marketing",
+  "categories": [
+    "Technology"
+  ],
+  "services": [
+    "Remote / online"
+  ],
+  "neighborhood": "All of Gwinnett",
+  "logo": "https://dmggunicmafhjarbgeoh.supabase.co/storage/v1/object/public/directory-media/7709fd6e-865f-46b2-a95a-cf466e3d15c6/a46d2579-92fd-47df-ae7a-cfcc5fe12293.png",
+  "url": "https://285marketing.com/",
+  "facebook": "https://www.facebook.com/285marketing",
+  "linkedin": "https://www.linkedin.com/company/285-marketing/",
+  "premium": true,
+  "weeklyHours": [
+    {
+      "day": "Sunday",
+      "open": false,
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    {
+      "day": "Monday",
+      "open": true,
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    {
+      "day": "Tuesday",
+      "open": true,
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    {
+      "day": "Wednesday",
+      "open": true,
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    {
+      "day": "Thursday",
+      "open": true,
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    {
+      "day": "Friday",
+      "open": true,
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    {
+      "day": "Saturday",
+      "open": false,
+      "opens": "09:00",
+      "closes": "17:00"
+    }
+  ],
+  "deal": {
+    "code": "",
+    "link": "https://285marketing.com/lp/promo/49-webpage-sub/?utm_source=all_things_gwinnett&utm_medium=referral&utm_campaign=49_websites&utm_content=deals_directory",
+    "image": "https://allthingsgwinnett.com/images/285-marketing-atg-website-deal.jpg",
+    "noEnd": true,
+    "start": "2026-12-03",
+    "terms": "Fill out the inquiry form and we’ll email you the next steps.",
+    "title": "Business website for $49/month with no setup fee",
+    "channel": "",
+    "description": "Give customers one link to see your work, check prices, and get in touch. We write, design, and host up to five pages for your business.",
+    "destination": ""
+  }
+};
+function isReview(slug: string) {
+  return process.env.VERCEL_ENV === "preview" && slug === reviewListing.slug;
+}
 function isSample(slug:string) {
   return process.env.VERCEL_ENV === "preview" && slug === sample.slug;
 }
 export async function generateMetadata({params}:Props) {
+  if (isReview(params.slug)) return { ...directoryMetadata(reviewListing), robots: { index: false, follow: false } };
   if (isSample(params.slug)) return {title:"Sample coffee shop profile",robots:{index:false,follow:false}};
   const b = await getListing(params.slug);
   if (!b) notFound();
@@ -46,7 +126,7 @@ export async function generateMetadata({params}:Props) {
 }
 export default async function Page({params}:Props) {
   const demo = isSample(params.slug);
-  const b: Awaited<ReturnType<typeof getListing>> = demo ? sample : await getListing(params.slug);
+  const b: Awaited<ReturnType<typeof getListing>> = demo ? sample : isReview(params.slug) ? reviewListing : await getListing(params.slug);
   if (!b) notFound();
   if (b.slug !== params.slug) permanentRedirect(listingPath(b.slug));
   const photo = demo ? sample.logo : b.logo;
@@ -135,6 +215,6 @@ export default async function Page({params}:Props) {
       </div></section>}
       {socials.length>0 && <section><h3>Social profiles</h3><div className="profile-links">{socials.map(n=>
         <a key={n.key} href={n.href}><DirectorySocialIcon network={n.key}/>{n.label}</a>)}</div></section>}
-      <ListingCorrection name={branchName(b)} slug={b.slug} claimed={b.source === "local"} sample={demo} />
+      <ListingCorrection name={branchName(b)} slug={b.slug} claimed={b.source === "local"} sample={demo || isReview(params.slug)} />
     </aside></div></main>;
 }
