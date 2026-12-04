@@ -30,15 +30,28 @@ import {groupGuideSources, GuideSourceGroup, GuideImage, GuideLeadImage, GuideMe
 import previewBudget from "@/lib/budget-preview.json";
 const mallSlug = "gwinnett-place-mall-redevelopment";
 export const revalidate = 60;
-const getStory = cache((slug: string) =>
-  process.env.VERCEL_ENV === "preview" && slug === "gwinnett-county-2027-budget-explained"
+const jamaicanGuideSlug = "best-jamaican-restaurants-in-gwinnett-according-to-locals";
+const getStory = cache((slug: string) => {
+  if (process.env.VERCEL_ENV === "preview" && slug === jamaicanGuideSlug) {
+    const draftReader = publication.withConfig({
+      useCdn: false,
+      perspective: "raw",
+      token: (process.env.SANITY_API_READ_TOKEN || process.env.SANITY_WRITE_TOKEN)?.trim(),
+    });
+    return draftReader.fetch<(Story & {guideRestaurants?: GuideRestaurant[]}) | null>(
+      `*[_type == "post" && _id == "drafts.atg-jamaican-restaurants-gwinnett" && slug.current == $slug][0]{${STORY_FIELDS},seo,body[]{...,"imageUrl":asset->url,markDefs[]{...,"internalSlug":internal->slug.current}}}`,
+      { slug },
+      { cache: "no-store" },
+    );
+  }
+  return process.env.VERCEL_ENV === "preview" && slug === "gwinnett-county-2027-budget-explained"
     ? Promise.resolve<Story & {guideRestaurants?: GuideRestaurant[]}>(previewBudget)
     : publication.fetch<(Story & {guideRestaurants?: GuideRestaurant[]}) | null>(
     `*[${PUBLISHED} && slug.current==$slug][0]{${STORY_FIELDS},seo,_id == "atg-street-tacos-gwinnett" => {"guideRestaurants": *[_type == "business" && ("sanity:" + _id) in ^.relatedDirectoryListings]{name,address,"slug":slug.current}},body[]{...,"imageUrl":asset->url,markDefs[]{...,"internalSlug":internal->slug.current}}}`,
     { slug },
     { next: { revalidate: 60 } },
-  ),
-);
+  );
+});
 export async function generateMetadata({
   params,
 }: {
