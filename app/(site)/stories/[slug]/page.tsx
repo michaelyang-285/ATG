@@ -33,16 +33,10 @@ export const revalidate = 60;
 const jamaicanGuideSlug = "best-jamaican-restaurants-in-gwinnett-according-to-locals";
 const getStory = cache((slug: string) => {
   if (process.env.VERCEL_ENV === "preview" && slug === jamaicanGuideSlug) {
-    const draftReader = publication.withConfig({
-      useCdn: false,
-      perspective: "raw",
-      token: (process.env.SANITY_API_READ_TOKEN || process.env.SANITY_WRITE_TOKEN)?.trim(),
-    });
-    return draftReader.fetch<(Story & {guideRestaurants?: GuideRestaurant[]}) | null>(
-      `*[_type == "post" && _id == "drafts.atg-jamaican-restaurants-gwinnett" && slug.current == $slug][0]{${STORY_FIELDS},seo,body[]{...,"imageUrl":asset->url,markDefs[]{...,"internalSlug":internal->slug.current}}}`,
-      { slug },
-      { cache: "no-store" },
-    );
+    const snapshot = process.env.ATG_GUIDE_PREVIEW_JSON;
+    if (!snapshot) return null;
+    const guide: Story & {guideRestaurants?: GuideRestaurant[]} = JSON.parse(snapshot);
+    return guide.slug === slug ? guide : null;
   }
   return process.env.VERCEL_ENV === "preview" && slug === "gwinnett-county-2027-budget-explained"
     ? Promise.resolve<Story & {guideRestaurants?: GuideRestaurant[]}>(previewBudget)
