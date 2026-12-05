@@ -121,3 +121,87 @@
 .recruit-totals :is(th, td):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 .story-table.recruit-totals thead { color: var(--ink); background: var(--surface); border-top: 2px solid var(--orange); }
 .recruit-totals tfoot { font-weight: 700; border-top: 2px solid var(--ink); }
+
+
+/* Ranked restaurant guide */
+.dining-guide .dining-menu {
+  margin: 1.5rem 0;
+  border-block: 1px solid #d6d0c7;
+  padding: .85rem 0;
+}
+.dining-guide .dining-menu summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.dining-guide .dining-menu ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .45rem 1rem;
+  list-style: none;
+  padding: 0;
+}
+.dining-guide .article-body h2[id] {
+  clear: both;
+  border-top: 1px solid #c9c3b9;
+  padding-top: 1.25rem;
+  margin: 2rem 0 .65rem;
+  scroll-margin-top: 6rem;
+}
+.dining-guide .article-body figure.dining-photo {
+  float: right;
+  width: min(32%, 13rem);
+  margin: .15rem 0 .85rem 1.2rem;
+}
+.dining-guide .dining-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 11rem;
+  object-fit: contain;
+}
+.dining-guide .dining-photo figcaption {
+  margin: .3rem 0 0;
+  font-size: .73rem;
+  line-height: 1.35;
+}
+.dining-guide .article-body [data-dining-detail="rating"],
+.dining-guide .article-body [data-dining-detail="address"] {
+  margin: .3rem 0;
+  font-size: .96rem;
+  line-height: 1.5;
+}
+.dining-guide .article-body [data-dining-detail="rating"] a {
+  color: #793b09;
+  font-weight: 750;
+}
+.dining-guide .article-body [data-dining-detail="links"] {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .9rem;
+  margin: .85rem 0 0;
+  font-size: 0;
+}
+.dining-guide .article-body [data-dining-detail="links"] a {
+  display: inline-flex;
+  min-height: 2.3rem;
+  align-items: center;
+  font-size: .875rem;
+}
+.dining-guide .article-body [data-dining-detail="links"] a[href*="/directory/"] {
+  padding-inline: .8rem;
+  border: 1px solid currentColor;
+  border-radius: .25rem;
+  text-decoration: none;
+  font-weight: 700;
+}
+@media (max-width: 520px) {
+  .dining-guide .article-body figure.dining-photo {
+    width: 6.5rem;
+    margin-left: .75rem;
+  }
+  .dining-guide .article-body [data-dining-detail="review"] {
+    clear: both;
+  }
+}
