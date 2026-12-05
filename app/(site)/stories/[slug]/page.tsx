@@ -129,6 +129,10 @@ export default async function Page({ params }: { params: { slug: string } }) {
   if (!story) notFound();
   if (story._id === "gcps-schools-since-2004") return <SchoolsFeature story={story} />;
   const mallGuide = story.slug === mallSlug;
+  const diningGuide = story.slug === jamaicanGuideSlug;
+  const diningStops = diningGuide ? (story.body || []).filter(block =>
+    block.style === "h2" && block._key.startsWith("venue-")
+  ) : [];
   const topics = story.gameTopics || [];
   const hasCalendar = topics.length > 0 && story.body?.some(block => block._type === "upcomingGameEvents");
   const nextEvents = hasCalendar ? (await upcomingGameEvents(topics)).slice(0, 5) : [];
@@ -392,7 +396,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
   ] : structured;
   return (
     <main id="main" className="site-width page-content">
-      <article className={mallGuide ? "article mall-guide" : "article"}>
+      <article className={mallGuide ? "article mall-guide" : diningGuide ? "article dining-guide" : "article"}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(guideSchema).replace(/</g, "\\u003c") }} />
         <header>
           {mallGuide && <nav aria-label="Breadcrumb" className="mall-crumbs"><Link href="/">Home</Link> / <Link href="/local-life">Local life</Link> / Gwinnett Place Mall</nav>}
@@ -413,7 +417,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
             components={{
               block: {
                 h2: ({children,value}) => {
-                  if (mallGuide) return <h2 id={value._key}>{children}</h2>;
+                  if (mallGuide || diningGuide) return <h2 id={value._key}>{children}</h2>;
                   const heading = value.children?.map(span => String(span.text || "")).join("") || "";
                   if (!story.guideRestaurants || !/^\d+\. /.test(heading) || !heading.includes(" | ")) return <h2>{children}</h2>;
                   const [name, detail] = heading.split(" | ");
@@ -431,7 +435,19 @@ export default async function Page({ params }: { params: { slug: string } }) {
                 normal: ({children,value}) => story.guideRestaurants && value.children?.some(s => /^Google ★|^Go to the Directory$/.test(String(s.text || "").trim()))
                   ? <RestaurantLinks spans={value.children.map(s => ({text:String(s.text || ""),marks:Array.isArray(s.marks) ? s.marks : []}))} marks={(value.markDefs || []).map(m => ({_key:m._key,href:typeof m.href === "string" ? m.href : undefined}))}/>
                   : mallGuide && mallNoteIds.has(value._key) ? <p className="mall-figure-note" id={value._key}>{children}</p>
-                  : <p id={/^source-\d+$/.test(value._key) ? value._key : undefined}>{children}</p>,
+                  : diningGuide && value._key === "dining-rating-note" ? <>
+                    <p>{children}</p>
+                    <details className="dining-menu">
+                      <summary>Jump to a restaurant</summary>
+                      <nav aria-label="Ranked restaurants"><ul>
+                        {diningStops.map(stop => <li key={stop._key}>
+                          <a href={"#" + stop._key}>{stop.children?.map(span => span.text).join("")}</a>
+                        </li>)}
+                        <li><a href="#worth-the-drive">Worth the drive</a></li>
+                      </ul></nav>
+                    </details>
+                  </>
+                  : <p data-dining-detail={diningGuide ? value._key.split("-")[0] : undefined} id={/^source-\d+$/.test(value._key) ? value._key : undefined}>{children}</p>,
               },
               marks: {
                 link: ({ children, value }) => {
@@ -459,7 +475,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
                 image: ({ value }) =>
                   chartFigures[value.asset?._ref] ? <div id={figureMetadata[value._key] ? value._key : undefined}><StoryDataChart chart={chartFigures[value.asset._ref]} caption={value.caption} /></div> : value.imageUrl ? (
                     mallGuide ? <GuideImage image={value} sourceHref={mallSource("source-2")} parcelSource={mallSource("source-36")} solicitation={mallSource("source-6")} /> :
-                    <figure>
+                    <figure className={diningGuide ? "dining-photo" : undefined}>
                       <img src={value.imageUrl} alt={value.alt || ""} loading="lazy" decoding="async" />
                       {value.caption && <figcaption>{value.caption}</figcaption>}
                     </figure>
@@ -505,7 +521,9 @@ export default async function Page({ params }: { params: { slug: string } }) {
             </ol>
           </section>}
         </div>
-      <p><a className="text-link" href="https://www.facebook.com/groups/allthingsgwinnett">Discuss this story in the ATG Facebook group ↗</a></p>
+      {diningGuide
+        ? <p><Link className="text-link" href="/directory">Browse the Gwinnett business directory ↗</Link></p>
+        : <p><a className="text-link" href="https://www.facebook.com/groups/allthingsgwinnett">Discuss this story in the ATG Facebook group ↗</a></p>}
       </article>
     </main>
   );
