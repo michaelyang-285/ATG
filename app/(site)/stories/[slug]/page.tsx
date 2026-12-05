@@ -441,7 +441,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
                       <summary>Jump to a restaurant</summary>
                       <nav aria-label="Ranked restaurants"><ul>
                         {diningStops.map(stop => <li key={stop._key}>
-                          <a href={"#" + stop._key}>{stop.children?.map(span => span.text).join("")}</a>
+                          <a href={"#" + stop._key}>{stop.children?.map((span: GuideSpan) => span.text).join("")}</a>
                         </li>)}
                         <li><a href="#worth-the-drive">Worth the drive</a></li>
                       </ul></nav>
