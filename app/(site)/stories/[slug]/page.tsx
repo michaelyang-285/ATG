@@ -1,3 +1,4 @@
+import { gunzipSync } from "node:zlib";
 import {publisher} from "@/lib/publisher";
 import { BudgetFigures } from "@/components/BudgetFigures";
 import { mallGuideDatasets } from "@/lib/mall-guide-datasets";
@@ -35,7 +36,10 @@ const getStory = cache((slug: string) => {
   if (process.env.VERCEL_ENV === "preview" && slug === jamaicanGuideSlug) {
     const snapshot = process.env.ATG_GUIDE_PREVIEW_JSON;
     if (!snapshot) return null;
-    const guide: Story & {guideRestaurants?: GuideRestaurant[]} = JSON.parse(snapshot);
+    const json = snapshot.startsWith("gzip:")
+      ? gunzipSync(Buffer.from(snapshot.slice(5), "base64")).toString("utf8")
+      : snapshot;
+    const guide: Story & {guideRestaurants?: GuideRestaurant[]} = JSON.parse(json);
     return guide.slug === slug ? guide : null;
   }
   return process.env.VERCEL_ENV === "preview" && slug === "gwinnett-county-2027-budget-explained"
