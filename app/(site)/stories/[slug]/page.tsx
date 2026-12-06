@@ -41,10 +41,11 @@ const getStory = cache((slug: string) => {
       if (preview.slug === slug) return preview;
     }
   }
+  const selector = slug === diningGuideSlug ? '_id == "atg-jamaican-restaurants-gwinnett"' : "slug.current==$slug";
   return process.env.VERCEL_ENV === "preview" && slug === "gwinnett-county-2027-budget-explained"
     ? Promise.resolve<Story & {guideRestaurants?: GuideRestaurant[]}>(previewBudget)
     : publication.fetch<(Story & {guideRestaurants?: GuideRestaurant[]}) | null>(
-    `*[${PUBLISHED} && slug.current==$slug][0]{${STORY_FIELDS},seo,_id == "atg-street-tacos-gwinnett" => {"guideRestaurants": *[_type == "business" && ("sanity:" + _id) in ^.relatedDirectoryListings]{name,address,"slug":slug.current}},body[]{...,"imageUrl":asset->url,markDefs[]{...,"internalSlug":internal->slug.current}}}`,
+    `*[${PUBLISHED} && ${selector}][0]{${STORY_FIELDS},seo,_id == "atg-street-tacos-gwinnett" => {"guideRestaurants": *[_type == "business" && ("sanity:" + _id) in ^.relatedDirectoryListings]{name,address,"slug":slug.current}},body[]{...,"imageUrl":asset->url,markDefs[]{...,"internalSlug":internal->slug.current}}}`,
     { slug },
     { next: { revalidate: 60 } },
   );
@@ -68,7 +69,7 @@ export async function generateMetadata({
     width: 1200,
     height: 630,
   }] : undefined;
-  const path = `/stories/${encodeURIComponent(s.slug)}`;
+  const path = `/stories/${encodeURIComponent(params.slug)}`;
   return {
     title: seo?.title ? { absolute: seo.title } : s.title,
     description,
@@ -132,11 +133,11 @@ export default async function Page({ params }: { params: { slug: string } }) {
   if (!story) notFound();
   if (story._id === "gcps-schools-since-2004") return <SchoolsFeature story={story} />;
   const mallGuide = story.slug === mallSlug;
-  const diningGuide = story.slug === diningGuideSlug;
+  const diningGuide = story._id === "atg-jamaican-restaurants-gwinnett" || params.slug === diningGuideSlug;
   const topics = story.gameTopics || [];
   const hasCalendar = topics.length > 0 && story.body?.some(block => block._type === "upcomingGameEvents");
   const nextEvents = hasCalendar ? (await upcomingGameEvents(topics)).slice(0, 5) : [];
-  const canonical = "https://allthingsgwinnett.com/stories/" + encodeURIComponent(story.slug);
+  const canonical = "https://allthingsgwinnett.com/stories/" + encodeURIComponent(params.slug);
   let inSources = false;
   const isHolidayGuide = story._id === "atg-gwinnett-thanksgiving-holiday-hacks-2026";
   const headingLogos = new Map<string, string>();
@@ -404,6 +405,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
           <h1>{story.title}</h1>
           {story.excerpt && <p className="lead-deck">{story.excerpt}</p>}
           <p className="byline"><StoryByline story={story} /></p>
+          {diningGuide && <DiningMenu blocks={readingBlocks} />}
           {leadSummary && <div className="article-body"><StorySummary value={leadSummary} /></div>}
           {mallLeadImage ? <GuideLeadImage original={mallLeadImage} alt={story.image?.alt} caption={story.image?.caption} /> : diningGuide ? (
             <figure className="dining-lead">
@@ -440,7 +442,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
                 normal: ({children,value}) => story.guideRestaurants && value.children?.some(s => /^Google ★|^Go to the Directory$/.test(String(s.text || "").trim()))
                   ? <RestaurantLinks spans={value.children.map(s => ({text:String(s.text || ""),marks:Array.isArray(s.marks) ? s.marks : []}))} marks={(value.markDefs || []).map(m => ({_key:m._key,href:typeof m.href === "string" ? m.href : undefined}))}/>
                   : mallGuide && mallNoteIds.has(value._key) ? <p className="mall-figure-note" id={value._key}>{children}</p>
-                  : diningGuide && value._key === "dining-rating-note" ? <><p className="dining-method">{children}</p><DiningMenu blocks={readingBlocks} /></>
+                  : diningGuide && value._key === "dining-rating-note" ? <p className="dining-method">{children}</p>
                   : <p id={/^source-\d+$/.test(value._key) ? value._key : undefined}>{children}</p>,
               },
               marks: {

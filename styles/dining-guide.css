@@ -13,7 +13,7 @@
 }
 .dining-guide .dining-menu {
   border-block: 1px solid var(--rule);
-  margin: .875rem 0 2.5rem;
+  margin: .875rem 0 1.25rem;
 }
 .dining-guide .dining-menu summary,
 .dining-guide .dining-more summary {
@@ -56,7 +56,7 @@
   padding-top: 1.75rem;
   border-top: 1px solid var(--rule);
 }
-.dining-guide .dining-menu + .dining-stop {
+.dining-guide .dining-method + .dining-stop {
   border-top: 0;
   padding-top: 0;
 }
