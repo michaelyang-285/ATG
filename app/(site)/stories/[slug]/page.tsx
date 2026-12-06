@@ -1,3 +1,5 @@
+import { gunzipSync } from "node:zlib";
+import { DiningDetour, DiningMenu, DiningStop, diningBlocks, diningGuideSlug } from "@/components/DiningGuide";
 import {publisher} from "@/lib/publisher";
 import { BudgetFigures } from "@/components/BudgetFigures";
 import { mallGuideDatasets } from "@/lib/mall-guide-datasets";
@@ -30,15 +32,23 @@ import {groupGuideSources, GuideSourceGroup, GuideImage, GuideLeadImage, GuideMe
 import previewBudget from "@/lib/budget-preview.json";
 const mallSlug = "gwinnett-place-mall-redevelopment";
 export const revalidate = 60;
-const getStory = cache((slug: string) =>
-  process.env.VERCEL_ENV === "preview" && slug === "gwinnett-county-2027-budget-explained"
+const getStory = cache((slug: string) => {
+  if (process.env.VERCEL_ENV === "preview" && slug === diningGuideSlug) {
+    const snapshot = process.env.ATG_GUIDE_PREVIEW_JSON;
+    if (snapshot) {
+      const json = snapshot.startsWith("gzip:") ? gunzipSync(Buffer.from(snapshot.slice(5), "base64")).toString("utf8") : snapshot;
+      const preview: Story & {guideRestaurants?: GuideRestaurant[]} = JSON.parse(json);
+      if (preview.slug === slug) return preview;
+    }
+  }
+  return process.env.VERCEL_ENV === "preview" && slug === "gwinnett-county-2027-budget-explained"
     ? Promise.resolve<Story & {guideRestaurants?: GuideRestaurant[]}>(previewBudget)
     : publication.fetch<(Story & {guideRestaurants?: GuideRestaurant[]}) | null>(
     `*[${PUBLISHED} && slug.current==$slug][0]{${STORY_FIELDS},seo,_id == "atg-street-tacos-gwinnett" => {"guideRestaurants": *[_type == "business" && ("sanity:" + _id) in ^.relatedDirectoryListings]{name,address,"slug":slug.current}},body[]{...,"imageUrl":asset->url,markDefs[]{...,"internalSlug":internal->slug.current}}}`,
     { slug },
     { next: { revalidate: 60 } },
-  ),
-);
+  );
+});
 export async function generateMetadata({
   params,
 }: {
@@ -122,6 +132,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
   if (!story) notFound();
   if (story._id === "gcps-schools-since-2004") return <SchoolsFeature story={story} />;
   const mallGuide = story.slug === mallSlug;
+  const diningGuide = story.slug === diningGuideSlug;
   const topics = story.gameTopics || [];
   const hasCalendar = topics.length > 0 && story.body?.some(block => block._type === "upcomingGameEvents");
   const nextEvents = hasCalendar ? (await upcomingGameEvents(topics)).slice(0, 5) : [];
@@ -385,7 +396,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
   ] : structured;
   return (
     <main id="main" className="site-width page-content">
-      <article className={mallGuide ? "article mall-guide" : "article"}>
+      <article className={mallGuide ? "article mall-guide" : diningGuide ? "article dining-guide" : "article"}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(guideSchema).replace(/</g, "\\u003c") }} />
         <header>
           {mallGuide && <nav aria-label="Breadcrumb" className="mall-crumbs"><Link href="/">Home</Link> / <Link href="/local-life">Local life</Link> / Gwinnett Place Mall</nav>}
@@ -394,19 +405,24 @@ export default async function Page({ params }: { params: { slug: string } }) {
           {story.excerpt && <p className="lead-deck">{story.excerpt}</p>}
           <p className="byline"><StoryByline story={story} /></p>
           {leadSummary && <div className="article-body"><StorySummary value={leadSummary} /></div>}
-          {mallLeadImage ? <GuideLeadImage original={mallLeadImage} alt={story.image?.alt} caption={story.image?.caption} /> : <StoryImage story={story} priority />}
-          {story.image?.credit && (
+          {mallLeadImage ? <GuideLeadImage original={mallLeadImage} alt={story.image?.alt} caption={story.image?.caption} /> : diningGuide ? (
+            <figure className="dining-lead">
+              <StoryImage story={story} priority />
+              {(story.image?.caption || story.image?.credit) && <figcaption>{[story.image?.caption, story.image?.credit].filter(Boolean).join(" · ")}</figcaption>}
+            </figure>
+          ) : <StoryImage story={story} priority />}
+          {!diningGuide && story.image?.credit && (
             <p className="quiet">Photo: {story.image.credit}</p>
           )}
         </header>
         <div className="article-body">
           {mallGuide && <GuideMenu blocks={articleBody} />}
           <PortableText
-            value={mallGuide ? groupGuideSources(readingBlocks) : readingBlocks}
+            value={mallGuide ? groupGuideSources(readingBlocks) : diningGuide ? diningBlocks(readingBlocks) : readingBlocks}
             components={{
               block: {
                 h2: ({children,value}) => {
-                  if (mallGuide) return <h2 id={value._key}>{children}</h2>;
+                  if (mallGuide || diningGuide) return <h2 id={value._key}>{children}</h2>;
                   const heading = value.children?.map(span => String(span.text || "")).join("") || "";
                   if (!story.guideRestaurants || !/^\d+\. /.test(heading) || !heading.includes(" | ")) return <h2>{children}</h2>;
                   const [name, detail] = heading.split(" | ");
@@ -424,6 +440,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
                 normal: ({children,value}) => story.guideRestaurants && value.children?.some(s => /^Google ★|^Go to the Directory$/.test(String(s.text || "").trim()))
                   ? <RestaurantLinks spans={value.children.map(s => ({text:String(s.text || ""),marks:Array.isArray(s.marks) ? s.marks : []}))} marks={(value.markDefs || []).map(m => ({_key:m._key,href:typeof m.href === "string" ? m.href : undefined}))}/>
                   : mallGuide && mallNoteIds.has(value._key) ? <p className="mall-figure-note" id={value._key}>{children}</p>
+                  : diningGuide && value._key === "dining-rating-note" ? <><p className="dining-method">{children}</p><DiningMenu blocks={readingBlocks} /></>
                   : <p id={/^source-\d+$/.test(value._key) ? value._key : undefined}>{children}</p>,
               },
               marks: {
@@ -439,6 +456,8 @@ export default async function Page({ params }: { params: { slug: string } }) {
                 },
               },
               types: {
+                diningStop: DiningStop,
+                diningDetour: DiningDetour,
                 mallSourceGroup: ({value}) => <GuideSourceGroup value={value} />,
                 directoryPhone: ({ value }) => <a href={"tel:+1" + value.text.replace(/-/g, "")}>{value.text}</a>,
                 faq: ({value}) => <StoryFaq value={value} omitHeading={mallGuide}/>,
@@ -498,7 +517,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
             </ol>
           </section>}
         </div>
-      <p><a className="text-link" href="https://www.facebook.com/groups/allthingsgwinnett">Discuss this story in the ATG Facebook group ↗</a></p>
+      <p>{diningGuide ? <Link className="text-link" href="/directory">Browse the ATG business directory</Link> : <a className="text-link" href="https://www.facebook.com/groups/allthingsgwinnett">Discuss this story in the ATG Facebook group ↗</a>}</p>
       </article>
     </main>
   );
