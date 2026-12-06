@@ -176,7 +176,7 @@ export function DiningDetour({value, renderNode}: PortableTextTypeComponentProps
   const prose = {...value, _type:"block", children:value.children.slice(0,firstLink)};
   const name = value.children[0]?.text.trim().replace(/\.$/, "") || "Restaurant";
   const links = actions(value);
-  const visit = links.filter(link => /google\.com\/maps|maps\.app\.goo\.gl/.test(link.href));
+  const visit = links.filter(link => /google\.com\/(maps|local\/reviews)|maps\.app\.goo\.gl/.test(link.href));
   return <div className="dining-detour">
     {renderNode({node:prose, index:0, isInline:false, renderNode})}
     <VisitLinks links={visit} name={name} />
