@@ -9,6 +9,7 @@ const nextConfig = {
   }},
   async redirects() {
     return [{ source: "/directory/manage", destination: "/account", permanent: true },
+      { source: "/stories/best-jamaican-restaurants-in-gwinnett-according-to-locals", destination: "/stories/19-best-jamaican-restaurants-in-gwinnett", permanent: true },
       { source: "/stories/gwinnett-schools-since-2004", destination: "/stories/were-gwinnett-county-public-schools-better-in-the-2000s", permanent: true }];
   },
   images: {

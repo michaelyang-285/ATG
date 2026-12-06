@@ -3,7 +3,7 @@ import type { PortableTextTypeComponentProps } from "@portabletext/react";
 import { safeUrl } from "@/lib/publication";
 import "@/styles/dining-guide.css";
 
-export const diningGuideSlug = "best-jamaican-restaurants-in-gwinnett-according-to-locals";
+export const diningGuideSlug = "19-best-jamaican-restaurants-in-gwinnett";
 
 type Span = { text: string; marks?: string[] };
 type Block = {
@@ -81,8 +81,8 @@ function ActionRow({links, name}: {links: Action[]; name: string}) {
   const menu = links.find(link => /menu/i.test(link.label));
   const order = links.find(link => /order/i.test(link.label));
   const website = links.find(link => /website/i.test(link.label));
-  const primary = directory || menu || order || website || links[0];
-  const secondary = [menu, order, website].find(link => link && link !== primary);
+  const primary = menu || directory || order || website || links[0];
+  const secondary = [directory, order, website].find(link => link && link !== primary);
   const more = links.filter(link => link !== primary && link !== secondary);
   const anchor = (link: Action, className?: string) => <a key={link.href + link.label} href={link.href} className={className} aria-label={linkLabel(link, name)}>{link.label}</a>;
   return <div className="dining-actions" role="group" aria-label={name + " links"}>
@@ -127,14 +127,12 @@ function DiningPhoto({block}: {block: Block}) {
   </figure>;
 }
 
-function Branch({block, name}: {block: Block; name: string}) {
-  const label = block.children?.find(span => !span.marks?.length)?.text.replace(/[\s·]+$/, "");
-  const links = actions(block);
-  const directory = links.filter(link => link.href.startsWith("/directory/"));
+function BranchLinks({label, name, visit, links}: {label: string; name: string; visit: Action[]; links: Action[]}) {
+  const branchName = name + " · " + label;
   return <div className="dining-branch">
-    {label && <h3>{label}</h3>}
-    <VisitLinks links={links.filter(link => !directory.includes(link))} name={name + " " + (label || "")} />
-    <ActionRow links={directory} name={name + " " + (label || "")} />
+    <h3>{label}</h3>
+    <VisitLinks links={visit} name={branchName} />
+    <ActionRow links={links} name={branchName} />
   </div>;
 }
 
@@ -145,7 +143,11 @@ export function DiningStop({value, renderNode}: PortableTextTypeComponentProps<S
   const info = content.filter(block => /^(rating-|address-)|^roti-side-rating$/.test(block._key));
   const actionRows = content.filter(block => /^links-|^roti-side-links$/.test(block._key));
   const branch = content.find(block => block._key === "kingston-other");
-  const handled = new Set([...info, ...actionRows, photo, branch]);
+  const firstBranch = content.find(block => block._key === "kingston-first");
+  const branchActions = branch ? actions(branch) : [];
+  const branchVisits = branchActions.filter(link => link.href.includes("google.com/"));
+  const branchLabel = branch?.children?.find(span => !span.marks?.length)?.text.replace(/[\s·]+$/, "");
+  const handled = new Set([...info, ...actionRows, photo, branch, firstBranch]);
   const dish = info.flatMap(block => block.children || []).find(span => !span.marks?.length && /[^\s·]/.test(span.text))?.text.replace(/^[\s·]+/, "");
   return <section className="dining-stop" aria-labelledby={value._key}>
     <h2 id={value._key}>{name}</h2>
@@ -157,9 +159,11 @@ export function DiningStop({value, renderNode}: PortableTextTypeComponentProps<S
       </div>
       {photo && <DiningPhoto block={photo} />}
     </div>
-    <VisitLinks links={info.flatMap(actions)} name={name} />
-    <ActionRow links={actionRows.flatMap(actions)} name={name} />
-    {branch && <Branch block={branch} name={name} />}
+    {firstBranch
+      ? <BranchLinks label={text(firstBranch)} name={name} visit={info.flatMap(actions)} links={actionRows.flatMap(actions)} />
+      : <><VisitLinks links={info.flatMap(actions)} name={name} /><ActionRow links={actionRows.flatMap(actions)} name={name} /></>}
+    {branch && branchLabel && <BranchLinks label={branchLabel} name={name} visit={branchVisits}
+      links={branchActions.filter(link => !branchVisits.includes(link))} />}
   </section>;
 }
 
@@ -172,7 +176,7 @@ export function DiningDetour({value, renderNode}: PortableTextTypeComponentProps
   const prose = {...value, _type:"block", children:value.children.slice(0,firstLink)};
   const name = value.children[0]?.text.trim().replace(/\.$/, "") || "Restaurant";
   const links = actions(value);
-  const visit = links.filter(link => /google\.com\/maps|maps\.app\.goo\.gl/.test(link.href));
+  const visit = links.filter(link => /google\.com\/(maps|local\/reviews)|maps\.app\.goo\.gl/.test(link.href));
   return <div className="dining-detour">
     {renderNode({node:prose, index:0, isInline:false, renderNode})}
     <VisitLinks links={visit} name={name} />
