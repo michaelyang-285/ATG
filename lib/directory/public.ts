@@ -25,7 +25,15 @@ export async function directoryPublic(filter?: {id: string} | {path: string}) {
     const { data, error } = await q;
     if (error) throw error;
     rows.push(
-      ...data.map((r) => ({ ...r.listing, _id: r.id, slug: r.listing.profileSlug })),
+      ...data.map((r) => ({ ...r.listing,
+        ...(process.env.VERCEL_ENV === "preview" && r.id === "ef0ff54a-cf9f-48fb-9243-676ae5fce7fb" ? {deal: {
+  "title": "First laundry order for $35, pickup and delivery included",
+  "description": "New customers can get up to 20 lb of laundry washed, folded and returned in two days.",
+  "terms": "Enter your information on Summa Laundry’s website to receive your offer code by text.",
+  "link": "https://summalaundry.com",
+  "noEnd": true
+}} : {}),
+        _id: r.id, slug: r.listing.profileSlug })),
     );
     if (data.length < 500) return rows;
   }
