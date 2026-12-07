@@ -36,6 +36,12 @@ export default function SchoolsFeature({story}: {story: Story}) {
   const introIndex = blocks.findIndex(block => block._key === "gcps4");
   const summaryEnd = introIndex > 0 && toPlainText(blocks[0]).trim() === "TL;DR" ? introIndex : -1;
   function renderBlock(block: (typeof blocks)[number]) {
+      if (block._key === "lead2026" && /^TL;DR:\s*/i.test(toPlainText(block))) {
+        return <aside key={block._key} className="story-summary" aria-label="Article summary">
+          <h2>TL;DR</h2>
+          <p>{toPlainText(block).replace(/^TL;DR:\s*/i, "")}</p>
+        </aside>;
+      }
       const item=layout[block._key];
       const content=<PortableText value={[block]} components={{marks:{link:({value,children})=>{
         const href=safeUrl(value?.href);
