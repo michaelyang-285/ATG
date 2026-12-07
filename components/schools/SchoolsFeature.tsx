@@ -45,26 +45,23 @@ export default function SchoolsFeature({story}: {story: Story}) {
         const rows = toPlainText(block).split("\n").map(line => line.match(/^Grade (\d): (\d+)% GCPS, (\d+)% Georgia$/));
         if (rows.length !== 6 || rows.some(row => !row)) return <div key={block._key}>{content}</div>;
         const scores = rows.map(row => ({ grade: Number(row![1]), district: Number(row![2]), state: Number(row![3]) }));
-        const x = (value: number) => 90 + (value - 45) * 13;
+        const largestLead = Math.max(...scores.map(row => row.district - row.state));
         return <figure key={block._key} id="data-english">
-          <figcaption>2025–26 English proficiency by grade</figcaption>
-          <p>Percent scoring proficient or higher. Georgia in blue, GCPS in green.</p>
-          <svg role="img" aria-label="GCPS exceeded Georgia in all six grades. See the data table for exact percentages." viewBox="0 0 370 235" style={{width:"100%", maxWidth:620}}>
-            {scores.map(({grade, district, state}, index) => {
-              const y = 24 + index * 37;
-              return <g key={grade} fontSize="14" fontWeight={grade === 7 ? 700 : 400}>
-                {grade === 7 && <rect x="0" y={y-17} width="370" height="33" fill="#edf5ef" />}
-                <text x="8" y={y+5}>Grade {grade}</text>
-                <line x1={x(state)} x2={x(district)} y1={y} y2={y} stroke="#899992" strokeWidth="2" />
-                <circle cx={x(state)} cy={y} r="5" fill="#325c96" /><text x={x(state)-9} y={y+5} textAnchor="end">{state}%</text>
-                <circle cx={x(district)} cy={y} r="5" fill="#17634f" /><text x={x(district)+9} y={y+5}>{district}%</text>
-              </g>;
+          <figcaption>Gwinnett led Georgia in all six grades</figcaption>
+          <small>2025–26 English proficiency · Lead in percentage points</small>
+          <div style={{display:"grid", gap:16, marginTop:20, fontFamily:"system-ui, sans-serif"}}>
+            {scores.map(({grade, district, state}) => {
+              const lead = district - state;
+              return <div key={grade} style={{display:"grid", gridTemplateColumns:"4em minmax(0,1fr) 3.5em", alignItems:"center", columnGap:12}}>
+                <strong>Grade {grade}</strong>
+                <div aria-hidden="true" style={{height:12, background:"#f0f3f1", borderRadius:2}}>
+                  <div style={{height:"100%", width:`${lead / largestLead * 100}%`, background:lead === largestLead ? "#125843" : "#6a9686", borderRadius:2}} />
+                </div>
+                <strong style={{textAlign:"right", fontVariantNumeric:"tabular-nums"}}>+{lead} pts</strong>
+                <small style={{gridColumn:"2 / -1"}}>Gwinnett {district}% · Georgia {state}%</small>
+              </div>;
             })}
-          </svg>
-          <details><summary>View data</summary><table><caption>Proficient or higher, rounded to whole percentages</caption>
-            <thead><tr><th scope="col">Grade</th><th scope="col">GCPS</th><th scope="col">Georgia</th></tr></thead>
-            <tbody>{scores.map(row => <tr key={row.grade}><th scope="row">{row.grade}</th><td>{row.district}%</td><td>{row.state}%</td></tr>)}</tbody>
-          </table></details>
+          </div>
         </figure>;
       }
       if (item?.figure === "data-historical-graduation" && blocks.some(b => b._key === "english2026")) {
