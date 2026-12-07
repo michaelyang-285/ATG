@@ -1,3 +1,4 @@
+import OfferPhoto from "@/components/OfferPhoto";
 import ListingLogo from "@/components/ListingLogo";
 import DealDetails from "@/components/DealDetails";
 import { DirectionIcon } from "@/components/DirectionIcon";
@@ -101,7 +102,7 @@ export default async function Page({params}:Props) {
           <div className="listing-offer-details"><DealDetails deal={deal}/></div>
           {offerImage && <a className="listing-offer-image" href={offerImage}
             aria-label={`View full offer image for ${deal.title}`}>
-            <img src={offerImage} width={600} height={450} alt="" />
+            <OfferPhoto src={offerImage} sizes="(max-width: 700px) 112px, 180px" />
           </a>}
         </article>
         <Link className="listing-deals-link" href="/deals">All Gwinnett deals <DirectionIcon /></Link>

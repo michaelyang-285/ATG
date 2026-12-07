@@ -46,7 +46,7 @@ type Section = keyof typeof sections;
 function Feature({ story }: { story: Story }) {
   const href = storyHref(story);
   return <article className={story.image?.asset ? "sf-feature" : "sf-feature sf-feature-text"}>
-    {story.image?.asset && <div className="sf-picture"><StoryImage story={story} priority /></div>}
+    {story.image?.asset && <div className="sf-picture"><StoryImage story={story} priority quality={70} sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1280px) 55vw, 670px" /></div>}
     <div className="sf-feature-copy">
       <h2><Link href={href} className="sf-feature-link">{story.title}</Link></h2>
       <p className="sf-byline">
@@ -63,7 +63,7 @@ function MoreStories({ stories, heading }: { stories: Story[]; heading: string }
   if (!stories.length) return null;
   const renderStories = (items: Story[]) => <ul className="sf-stories">
     {items.map(story => <li key={story._id}>
-      {story.image?.asset && <div className="sf-thumb"><StoryImage story={story} /></div>}
+      {story.image?.asset && <div className="sf-thumb"><StoryImage story={story} sizes="(max-width: 760px) 76px, (max-width: 1200px) 12vw, 145px" /></div>}
       <div><h3><Link href={storyHref(story)}>{story.title}</Link></h3>
         {story.publishedAt && <time dateTime={story.publishedAt}>{formatDate(story.publishedAt)}</time>}
         {story.excerpt && <p>{story.excerpt}</p>}</div>

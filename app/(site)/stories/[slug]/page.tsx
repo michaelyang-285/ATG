@@ -409,10 +409,10 @@ export default async function Page({ params }: { params: { slug: string } }) {
           {leadSummary && <div className="article-body"><StorySummary value={leadSummary} /></div>}
           {mallLeadImage ? <GuideLeadImage original={mallLeadImage} alt={story.image?.alt} caption={story.image?.caption} /> : diningGuide ? (
             <figure className="dining-lead">
-              <StoryImage story={story} priority />
+              <StoryImage story={story} priority quality={70} sizes="(max-width: 760px) calc(100vw - 40px), 760px" />
               {(story.image?.caption || story.image?.credit) && <figcaption>{[story.image?.caption, story.image?.credit].filter(Boolean).join(" · ")}</figcaption>}
             </figure>
-          ) : <StoryImage story={story} priority />}
+          ) : <StoryImage story={story} priority quality={70} sizes="(max-width: 760px) calc(100vw - 40px), 760px" />}
           {!diningGuide && story.image?.credit && (
             <p className="quiet">Photo: {story.image.credit}</p>
           )}

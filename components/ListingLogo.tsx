@@ -1,18 +1,9 @@
 "use client";
+import { canResize } from "@/lib/directory/resizable-image";
 import Image from "next/image";
 import {useState} from "react";
 
 const fallback = "/brand/atg-avatar.png";
-
-// Only send approved public image URLs through the site's thumbnail optimizer.
-function canResize(src: string) {
-  if (src.startsWith("/") && !src.startsWith("//")) return true;
-  try {
-    const url = new URL(src);
-    return url.protocol === "https:" && (url.hostname === "cdn.sanity.io" ||
-      (url.origin === process.env.NEXT_PUBLIC_SUPABASE_URL && url.pathname.startsWith("/storage/v1/object/public/directory-media/")));
-  } catch { return false; }
-}
 
 export default function ListingLogo({src, size, loading}: {
   src?: string | null; size: number; loading?: "lazy" | "eager";

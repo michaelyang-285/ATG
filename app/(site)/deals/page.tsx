@@ -1,3 +1,4 @@
+import OfferPhoto from "@/components/OfferPhoto";
 import Image from "next/image";
 import Link from "next/link";
 import ListingLogo from "@/components/ListingLogo";
@@ -47,7 +48,7 @@ export default async function Deals() {
               <span>{row.name}</span>
             </Link>
           </div>
-          {row.deal.image && <img className="offer-photo" src={row.deal.image} alt="" width={600} height={450} />}
+          {row.deal.image && <OfferPhoto className="offer-photo" src={row.deal.image} sizes="(max-width: 699px) clamp(76px, 20vw, 110px), (max-width: 1280px) 30vw, 360px" />}
           <div className="offer-copy">
             <DealDetails deal={row.deal} />
           </div>
