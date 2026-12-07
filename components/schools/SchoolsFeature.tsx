@@ -39,7 +39,11 @@ export default function SchoolsFeature({story}: {story: Story}) {
       if (block._key === "lead2026" && /^TL;DR:\s*/i.test(toPlainText(block))) {
         return <aside key={block._key} className="story-summary" aria-label="Article summary">
           <h2>TL;DR</h2>
-          <p>{toPlainText(block).replace(/^TL;DR:\s*/i, "")}</p>
+          <ul style={{listStyle:"disc",paddingInlineStart:"1.3em",marginBlock:".75em 0"}}>
+            {toPlainText(block).replace(/^TL;DR:\s*/i, "").split("\n").filter(Boolean).map((point, index) =>
+              <li key={index} style={{marginBlockStart:index ? ".35em" : 0}}>{point}</li>
+            )}
+          </ul>
         </aside>;
       }
       const item=layout[block._key];
