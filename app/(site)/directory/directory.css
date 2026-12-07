@@ -76,7 +76,9 @@
   display: inline-flex; align-items: center; gap: .25rem; min-height: 44px;
   font-size: .94rem; font-weight: 700;
 }
-.listing-website { justify-self: start; text-decoration: underline; }
+.listing-website { justify-self: start; padding: .65rem 1rem; gap: .5rem; border-radius: 4px; background: #1d1915; color: #fff; text-decoration: none; }
+.listing-website:hover { background: #46382c; color: #fff; }
+.listing-website:focus-visible { outline: 3px solid #b83f21; outline-offset: 3px; }
 .listing-promotions {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
   gap: .5rem 1rem; scroll-margin-top: 6rem;
