@@ -13,6 +13,7 @@ const nextConfig = {
       { source: "/stories/gwinnett-schools-since-2004", destination: "/stories/were-gwinnett-county-public-schools-better-in-the-2000s", permanent: true }];
   },
   images: {
+    deviceSizes: [384, 480, 640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     remotePatterns: [
       ...(process.env.NEXT_PUBLIC_SUPABASE_URL ? [{
         protocol: 'https',

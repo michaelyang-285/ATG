@@ -13,9 +13,13 @@ import {
 export function StoryImage({
   story,
   priority = false,
+  quality,
+  sizes = "(max-width: 760px) 100vw, 65vw",
 }: {
   story: Story;
   priority?: boolean;
+  quality?: number;
+  sizes?: string;
 }) {
   const src = imageUrl(story.image);
   return src ? (
@@ -25,7 +29,8 @@ export function StoryImage({
       width={1200}
       height={675}
       priority={priority}
-      sizes="(max-width: 760px) 100vw, 65vw"
+      sizes={sizes}
+      quality={quality}
       className="story-image"
     />
   ) : null;

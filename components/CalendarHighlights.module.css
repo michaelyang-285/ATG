@@ -6,7 +6,7 @@
   min-width: 0; padding: 1.1rem; border: 1px solid #dcd7ca; border-radius: 4px;
 }
 .grid article:hover, .grid article:focus-within { border-color: var(--text-orange); }
-.art { display: block; aspect-ratio: 1; background: #fff7ea url("/images/home-calendar-sprites.jpg") no-repeat 0 50% / 300% 100%; border-radius: 4px; }
+.art { display: block; aspect-ratio: 1; background: #fff7ea url("/images/home-calendar-sprites.webp") no-repeat 0 50% / 300% 100%; border-radius: 4px; }
 .grid h3 { font-size: 1.125rem; line-height: 1.2; margin: 0; }
 .calendarLink::after { content: ""; position: absolute; inset: 0; }
 .grid p { font-size: .94rem; margin: .45rem 0 0; line-height: 1.35; }

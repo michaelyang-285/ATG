@@ -53,7 +53,7 @@ export default async function HomePage() {
                 <Link href={storyHref(featured)}>{featured.title}</Link>
               </h1>
               <Link href={storyHref(featured)} tabIndex={-1} aria-hidden="true">
-                <StoryImage story={featured} priority />
+                <StoryImage story={featured} priority quality={70} sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 950px) calc(65vw - 72px), (max-width: 1280px) calc(65vw - 83px), 748px" />
               </Link>
               {featured.excerpt && (
                 <p className="lead-deck">{firstSentence(featured.excerpt)}</p>
