@@ -36,7 +36,7 @@ export default async function Deals() {
         <Link className="deals-text-link" href={offers.length ? "#current-offers" : "/#newsletter"}>{offers.length ? "See current offers" : "Get deals in the ATG newsletter"} <DirectionIcon /></Link>
       </div>
       <Image className="deals-photo" src="/images/gwinnett-deals-counter.webp" width={1080} height={720}
-        sizes="(max-width: 700px) 100vw, 48vw" priority alt="A bakery employee hands a customer a paper bag across the counter." />
+        sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1280px) 48vw, 600px" quality={70} priority alt="A bakery employee hands a customer a paper bag across the counter." />
     </header>
     {offers.length > 0 && <section className="deals-offers" id="current-offers"><h2>Current offers</h2>
       {offers.map(row => (

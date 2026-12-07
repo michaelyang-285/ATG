@@ -47,7 +47,7 @@ export default async function Page({searchParams:q}:{searchParams:{branch?:strin
       const list = Array.from(days,([day,sessions])=><div key={day} className="library-day">
         <h3><time dateTime={day}>{agendaDate.format(new Date(day + "T12:00:00Z"))}</time></h3>
         <ul>{sessions.map(e=><li key={e.id}><strong className="library-location">{e.branch||"Check library for location"}</strong>
-          <Link href={libraryEventPath(e)}>{e.title}</Link>
+          <Link prefetch={false} href={libraryEventPath(e)}>{e.title}</Link>
           <time className="library-session-time" dateTime={e.start}>{e.time}</time>{e.ages.length>0&&<small>{e.ages.join(" · ")}</small>}</li>)}</ul>
       </div>);
       return <section key={title} className="library-period"><h2>{title}</h2>
