@@ -95,8 +95,9 @@ export async function directoryPublic(filter?: {id: string} | {path: string}) {
   "deal": {
     "title": "First laundry order for $35, pickup and delivery included",
     "description": "New customers can get up to 20 lb of laundry washed, folded and returned in two days.",
-    "terms": "Enter your information on Summa Laundry’s website to receive your offer code by text.",
-    "link": "https://summalaundry.com",
+    "terms": "Book your first pickup using the link below and enter the promo code when you order.",
+  "code": "ATG35",
+  "link": "https://app.trycents.com/order/business/summalaundry",
     "noEnd": true
   }
 };
@@ -118,8 +119,9 @@ export async function directoryPublic(filter?: {id: string} | {path: string}) {
         ...(process.env.VERCEL_ENV === "preview" && r.id === "ef0ff54a-cf9f-48fb-9243-676ae5fce7fb" ? {deal: {
   "title": "First laundry order for $35, pickup and delivery included",
   "description": "New customers can get up to 20 lb of laundry washed, folded and returned in two days.",
-  "terms": "Enter your information on Summa Laundry’s website to receive your offer code by text.",
-  "link": "https://summalaundry.com",
+  "terms": "Book your first pickup using the link below and enter the promo code when you order.",
+  "code": "ATG35",
+  "link": "https://app.trycents.com/order/business/summalaundry",
   "noEnd": true
 }} : {}),
         _id: r.id, slug: r.listing.profileSlug })),
