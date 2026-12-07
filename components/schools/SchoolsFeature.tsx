@@ -66,7 +66,7 @@ export default function SchoolsFeature({story}: {story: Story}) {
   }
   return <div className="gcps-feature">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(graph).replace(/</g,"\\u003c")}} />
-    <header><a href="/local-life">Local Life</a><h1>{story.title}</h1><div className="meta">Education · <StoryByline story={story} />{story.updatedAt && story.updatedAt.slice(0,10) !== story.publishedAt?.slice(0,10) && <div>Updated: <time dateTime={story.updatedAt}>{new Intl.DateTimeFormat("en-US", {month:"long",day:"numeric",year:"numeric",timeZone:"America/New_York"}).format(new Date(story.updatedAt))}</time></div>}</div>
+    <header><a href="/local-life">Local Life</a><h1>{story.title}</h1><div className="meta">Education · <StoryByline story={story} /></div>
     {hero && <img className="hero" src={hero} alt={story.image?.alt || ""} />}</header>
     <main id="main"><article>
       {summaryEnd >= 0 && <aside className="story-summary" aria-label="Article summary">
