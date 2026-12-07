@@ -1,43 +1,57 @@
-import {calendar,occurrencePath} from "@/lib/events";
-import {localClock,shift} from "@/lib/event-time";
-import {publication, PUBLISHED} from "@/lib/publication";
-import {categoryInventory} from "@/lib/directory/category-inventory";
 import type { MetadataRoute } from "next";
+import { categoryInventory } from "@/lib/directory/category-inventory";
+import { listingPath } from "@/lib/directory/profile";
+import { localClock, shift } from "@/lib/event-time";
+import { calendar, occurrencePath } from "@/lib/events";
+import { libraryAgenda, libraryEventPath } from "@/lib/library-events";
+import { publication, PUBLISHED } from "@/lib/publication";
+
 export const dynamic = "force-dynamic";
 
+const origin = "https://allthingsgwinnett.com";
+const pages = [
+  "/", "/food-drink", "/things-to-do", "/local-life", "/guides", "/areas",
+  "/events", "/this-weekend", "/events/pokemon", "/events/gcps",
+  "/events/gwinnett-libraries", "/events/submit", "/deals", "/directory",
+  "/newsletter", "/about", "/advertise", "/contact", "/contribute",
+  "/editorial-standards", "/privacy",
+];
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const {stories} = await publication.fetch<{
-    stories: {slug: string; publishedAt: string}[];
-  }>(`{
-    "stories": *[${PUBLISHED}]{"slug":slug.current,publishedAt}
-  }`, {}, {next: {revalidate: 60}});
-  const {listings,slugs} = await categoryInventory();
-  const today=localClock(Date.now()).slice(0,10);
-  const [events,authors]=await Promise.all([calendar(today,shift(today,365)),publication.fetch<string[]>(' *[_type=="author" && defined(slug.current)].slug.current')]);
-  return [
-    ...events.map(e=>({url:"https://allthingsgwinnett.com"+occurrencePath(e)})),
-    ...authors.map(s=>({url:"https://allthingsgwinnett.com/authors/"+encodeURIComponent(s)})),
-    ...[
-      "",
-      "/food-drink",
-      "/things-to-do",
-      "/local-life",
-      "/guides",
-      "/events",
-      "/this-weekend",
-      "/events/pokemon",
-      "/events/gwinnett-libraries",
-      "/directory",
-      ...slugs.map(slug=>"/directory/category/"+slug),
-      "/about","/advertise","/contact","/contribute",
-    ].map((p) => ({ url: "https://allthingsgwinnett.com" + p })),
-    ...stories.map((s) => ({
-      url: "https://allthingsgwinnett.com/stories/" + encodeURIComponent(s.slug),
-      lastModified: s.publishedAt,
-    })),
-    ...listings.map((b) => ({
-      url:
-        "https://allthingsgwinnett.com/directory/" + encodeURIComponent(b.slug),
-    })),
+  const today = localClock(Date.now()).slice(0, 10);
+  const [content, inventory, events, libraries] = await Promise.all([
+    publication.fetch<{
+      stories: {slug: string; modified: string}[];
+      authors: string[];
+    }>(`{
+      "stories": *[${PUBLISHED}]{"slug":slug.current,"modified":coalesce(_updatedAt,publishedAt)},
+      "authors": *[_type=="author" && defined(slug.current)].slug.current
+    }`, {}, {next: {revalidate: 60}}),
+    categoryInventory(),
+    calendar(today, shift(today, 365)),
+    libraryAgenda().catch(error => {
+      console.error("Library events unavailable for sitemap", error);
+      return {rows: []};
+    }),
+  ]);
+
+  const paths = [
+    ...pages,
+    ...events.map(occurrencePath),
+    ...libraries.rows.filter(event => event.branch).map(libraryEventPath),
+    ...content.authors.map(slug => "/authors/" + encodeURIComponent(slug)),
+    ...inventory.slugs.map(slug => "/directory/category/" + encodeURIComponent(slug)),
+    ...inventory.listings.map(listing => listingPath(listing.slug)),
   ];
+  const entries = new Map<string, string | undefined>();
+  for (const path of paths) entries.set(path, undefined);
+  for (const story of content.stories) {
+    entries.set("/stories/" + encodeURIComponent(story.slug), story.modified);
+  }
+
+  // Next's metadata serializer inserts loc text verbatim, including query separators.
+  return Array.from(entries, ([path, lastModified]) => ({
+    url: (origin + path).replace(/&/g, "&amp;"),
+    lastModified,
+  }));
 }
