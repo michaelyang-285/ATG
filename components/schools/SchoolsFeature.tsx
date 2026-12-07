@@ -45,23 +45,16 @@ export default function SchoolsFeature({story}: {story: Story}) {
         const rows = toPlainText(block).split("\n").map(line => line.match(/^Grade (\d): (\d+)% GCPS, (\d+)% Georgia$/));
         if (rows.length !== 6 || rows.some(row => !row)) return <div key={block._key}>{content}</div>;
         const scores = rows.map(row => ({ grade: Number(row![1]), district: Number(row![2]), state: Number(row![3]) }));
-        const largestLead = Math.max(...scores.map(row => row.district - row.state));
         return <figure key={block._key} id="data-english">
-          <figcaption>Gwinnett led Georgia in all six grades</figcaption>
-          <small>2025–26 English proficiency · Lead in percentage points</small>
-          <div style={{display:"grid", gap:16, marginTop:20, fontFamily:"system-ui, sans-serif"}}>
-            {scores.map(({grade, district, state}) => {
-              const lead = district - state;
-              return <div key={grade} style={{display:"grid", gridTemplateColumns:"4em minmax(0,1fr) 3.5em", alignItems:"center", columnGap:12}}>
-                <strong>Grade {grade}</strong>
-                <div aria-hidden="true" style={{height:12, background:"#f0f3f1", borderRadius:2}}>
-                  <div style={{height:"100%", width:`${lead / largestLead * 100}%`, background:lead === largestLead ? "#125843" : "#6a9686", borderRadius:2}} />
-                </div>
-                <strong style={{textAlign:"right", fontVariantNumeric:"tabular-nums"}}>+{lead} pts</strong>
-                <small style={{gridColumn:"2 / -1"}}>Gwinnett {district}% · Georgia {state}%</small>
-              </div>;
-            })}
-          </div>
+          <figcaption>2025–26 English exam results</figcaption>
+          <p>Share of students scoring proficient or higher, rounded to the nearest percent.</p>
+          <div className="scroll"><table style={{width:"100%", fontVariantNumeric:"tabular-nums"}} aria-label="Gwinnett and Georgia English proficiency by grade">
+            <thead><tr>{["Grade","Gwinnett","Georgia","Lead"].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+            <tbody>{scores.map(({grade,district,state}) => <tr key={grade} style={grade === 7 ? {fontWeight:700,background:"#edf5ef"} : undefined}>
+              <th scope="row">{grade}</th><td>{district}%</td><td>{state}%</td><td>+{district-state} pts</td>
+            </tr>)}</tbody>
+          </table></div>
+          <div className="credit">Source: <a href="https://inspire.gadoe.org/collection/C00001/9036">Georgia Department of Education, spring 2026 end-of-grade results</a></div>
         </figure>;
       }
       if (item?.figure === "data-historical-graduation" && blocks.some(b => b._key === "english2026")) {
@@ -73,7 +66,7 @@ export default function SchoolsFeature({story}: {story: Story}) {
   }
   return <div className="gcps-feature">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(graph).replace(/</g,"\\u003c")}} />
-    <header><a href="/local-life">Local Life</a><h1>{story.title}</h1><div className="meta">Education · <StoryByline story={story} /></div>
+    <header><a href="/local-life">Local Life</a><h1>{story.title}</h1><div className="meta">Education · <StoryByline story={story} />{story.updatedAt && story.updatedAt.slice(0,10) !== story.publishedAt?.slice(0,10) && <div>Updated: <time dateTime={story.updatedAt}>{new Intl.DateTimeFormat("en-US", {month:"long",day:"numeric",year:"numeric",timeZone:"America/New_York"}).format(new Date(story.updatedAt))}</time></div>}</div>
     {hero && <img className="hero" src={hero} alt={story.image?.alt || ""} />}</header>
     <main id="main"><article>
       {summaryEnd >= 0 && <aside className="story-summary" aria-label="Article summary">
