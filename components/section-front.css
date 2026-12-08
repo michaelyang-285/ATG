@@ -23,7 +23,7 @@
 .sf-picture { min-width: 0; position: relative; min-height: 315px; }
 .sf-picture .story-image { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; object-fit: cover; }
 .sf-feature-copy { min-width: 0; padding: clamp(25px, 3.4vw, 48px); align-self: center; }
-.sf-feature-copy h2 { font-size: clamp(1.75rem, 2.9vw, 2.8rem); line-height: 1.07; letter-spacing: -.035em; }
+.sf-feature-copy h2 { text-wrap: wrap; font-size: clamp(1.75rem, 2.9vw, 2.8rem); line-height: 1.07; letter-spacing: -.035em; }
 .sf-feature-link::after { position: absolute; content: ""; inset: 0; }
 .sf-feature-link:focus-visible { outline: none; }
 .sf-feature:focus-within { outline: 3px solid var(--text-orange); outline-offset: 4px; }
