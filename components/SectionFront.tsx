@@ -115,19 +115,17 @@ export default function SectionFront({ section, stories, businesses, filtered }:
       </nav>;
   return <main id="main" className="site-width section-front" data-section={section}>
     <header className="sf-mast"><h1>{desk.title}</h1><p>{desk.deck}</p></header>
-    {section === "things-to-do" && sectionLinks}
-    {section === "food-drink" ? feature :
-      <div className="sf-lead-pair">
+    {sectionLinks}
+    <div className="sf-lead-pair">
         {feature}
-        <SectionAgenda section={section} />
-      </div>}
+        {section !== "food-drink" && <SectionAgenda section={section} />}
+      </div>
     <div className="sf-columns">
       <div className="sf-feed">
         {section === "food-drink" && <FoodListings businesses={businesses} lead={lead} />}
         <MoreStories stories={more} heading={desk.more} />
         {section === "things-to-do" && <PlacesToGo />}
       </div>
-      {section !== "things-to-do" && sectionLinks}
     </div>
     {section === "things-to-do" && <CalendarHighlights sectionFront />}
     <aside className="sf-community"><div><h2>{desk.community}</h2><p>{desk.prompt}</p></div>
