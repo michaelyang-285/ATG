@@ -73,5 +73,5 @@ export function categoryStyle(primary?: string, editorialStyle?: string) {
   const asset = style.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const [background, accent] = palettes[family];
-  return {asset, label: labels[style] || style, background, accent};
+  return {asset: family === "Photography & Video" ? "photographers" : asset, label: labels[style] || style, background, accent};
 }
