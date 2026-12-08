@@ -158,3 +158,38 @@
   .sf-outings :is(h3, small, p, .sf-action) { grid-column: 2; }
   .sf-outings p { margin-block: .4rem; }
 }
+
+/* Keep the outing guide and agenda on one grid, then give places the full page width. */
+.section-front[data-section="things-to-do"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "mast" "links" "lead" "feed" "calendars" "community";
+  gap: clamp(18px, 2vw, 28px);
+}
+[data-section="things-to-do"] .sf-mast {
+  grid-area: mast;
+  display: block;
+  margin: 0;
+}
+[data-section="things-to-do"] .sf-mast p { max-width: 70ch; margin-top: .5rem; }
+[data-section="things-to-do"] .sf-columns { display: contents; }
+[data-section="things-to-do"] .sf-links {
+  grid-area: links;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.5rem;
+  padding: 0;
+  border-block: 1px solid var(--rule);
+}
+[data-section="things-to-do"] .sf-links h2 { margin: 0; font-size: 1.1rem; }
+[data-section="things-to-do"] .sf-links ul { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+[data-section="things-to-do"] .sf-links li { border: 0; }
+[data-section="things-to-do"] .sf-links a { min-height: 44px; gap: .4rem; padding: .45rem 0; }
+[data-section="things-to-do"] .sf-lead-pair { grid-area: lead; gap: clamp(18px, 2vw, 28px); }
+[data-section="things-to-do"] .sf-feed { grid-area: feed; gap: 20px; }
+[data-section="things-to-do"] .sf-calendars { grid-area: calendars; margin: 0; padding-top: 18px; }
+[data-section="things-to-do"] .sf-community { grid-area: community; }
+@media (max-width: 700px) {
+  [data-section="things-to-do"] .sf-links { display: block; padding-top: .6rem; }
+}
