@@ -110,8 +110,12 @@ export default function SectionFront({ section, stories, businesses, filtered }:
     <h2>{filtered ? "No stories match this selection." : "The first stories are on their way."}</h2>
     {filtered && <Link className="sf-action" href={'/' + section}>Clear story filters <DirectionIcon /></Link>}
   </div>;
+  const sectionLinks = <nav className="sf-links" aria-label={desk.explore}><h2>{desk.explore}</h2>
+        <ul>{desk.links.map(([label, href]) => <li key={href}><Link href={href}>{label}<DirectionIcon /></Link></li>)}</ul>
+      </nav>;
   return <main id="main" className="site-width section-front" data-section={section}>
     <header className="sf-mast"><h1>{desk.title}</h1><p>{desk.deck}</p></header>
+    {section === "things-to-do" && sectionLinks}
     {section === "food-drink" ? feature :
       <div className="sf-lead-pair">
         {section === "local-life" && feature}
@@ -124,9 +128,7 @@ export default function SectionFront({ section, stories, businesses, filtered }:
         <MoreStories stories={more} heading={desk.more} />
         {section === "things-to-do" && <PlacesToGo />}
       </div>
-      <nav className="sf-links" aria-label={desk.explore}><h2>{desk.explore}</h2>
-        <ul>{desk.links.map(([label, href]) => <li key={href}><Link href={href}>{label}<DirectionIcon /></Link></li>)}</ul>
-      </nav>
+      {section !== "things-to-do" && sectionLinks}
     </div>
     {section === "things-to-do" && <CalendarHighlights sectionFront />}
     <aside className="sf-community"><div><h2>{desk.community}</h2><p>{desk.prompt}</p></div>
