@@ -30,6 +30,43 @@ import { cache } from "react";
 import { tacoGuideSchema, type GuideRestaurant } from "@/lib/taco-guide-schema";
 import {groupGuideSources, GuideSourceGroup, GuideImage, GuideLeadImage, GuideMenu, MallGuideFigure} from "@/components/MallGuide";
 import previewBudget from "@/lib/budget-preview.json";
+type GuideBlock = {
+  _type: string;
+  style?: string;
+  children?: {text?: string; marks?: string[]}[];
+  markDefs?: {_key: string; href?: string}[];
+};
+
+// A guide stop is a heading followed by a standalone, linked map address.
+function guideContentLocations(blocks: GuideBlock[]) {
+  return blocks.flatMap((block, index) => {
+    const heading = blocks[index - 1];
+    if (!heading || !["h2", "h3"].includes(heading.style || "") || block._type !== "block") return [];
+    const spans = block.children || [];
+    const map = block.markDefs?.find(mark =>
+      /^https:\/\/(?:www\.)?google\.com\/maps\//i.test(mark.href || "") &&
+      spans.length > 0 && spans.every(span => span.marks?.includes(mark._key))
+    );
+    const name = heading.children?.map(span => span.text).join("").trim();
+    const address = spans.map(span => span.text).join("").trim();
+    if (!map || !name || !address) return [];
+    const lines = address.split("\n");
+    const locality = lines.length === 2 && /^(.+),\s*([A-Z]{2})(?:\s+(\d{5}(?:-\d{4})?))?$/.exec(lines[1]);
+    return [{
+      "@type": "Place",
+      name,
+      hasMap: map.href,
+      address: locality ? {
+        "@type": "PostalAddress",
+        streetAddress: lines[0],
+        addressLocality: locality[1],
+        addressRegion: locality[2],
+        ...(locality[3] && {postalCode: locality[3]}),
+      } : address,
+    }];
+  });
+}
+
 const mallSlug = "gwinnett-place-mall-redevelopment";
 export const revalidate = 60;
 const getStory = cache((slug: string) => {
@@ -367,7 +404,9 @@ export default async function Page({ params }: { params: { slug: string } }) {
       citation: body.flatMap(block => block.markDefs || []).map(mark => mark.href).filter(href => href?.includes("/story-details/"))
     });
   }
+  const locations = story.format === "guide" ? guideContentLocations(body) : [];
   const structured = {
+    ...(locations.length > 0 && {contentLocation: locations}),
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "@id": canonical,
