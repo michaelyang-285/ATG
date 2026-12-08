@@ -159,21 +159,20 @@
   .sf-outings p { margin-block: .4rem; }
 }
 
-/* Keep the outing guide and agenda on one grid, then give places the full page width. */
-.section-front[data-section="things-to-do"] {
+/* Shared layout for editorial section fronts. */
+.section-front {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "mast" "links" "lead" "feed" "calendars" "community";
   gap: clamp(18px, 2vw, 28px);
 }
-[data-section="things-to-do"] .sf-mast {
+.section-front .sf-mast {
   grid-area: mast;
   display: block;
   margin: 0;
 }
-[data-section="things-to-do"] .sf-mast p { max-width: 70ch; margin-top: .5rem; }
-[data-section="things-to-do"] .sf-columns { display: contents; }
-[data-section="things-to-do"] .sf-links {
+.section-front .sf-mast p { max-width: 70ch; margin-top: .5rem; }
+.section-front .sf-columns { display: contents; }
+.section-front .sf-links {
   grid-area: links;
   display: flex;
   flex-wrap: wrap;
@@ -182,34 +181,43 @@
   padding: 0;
   border-block: 1px solid var(--rule);
 }
-[data-section="things-to-do"] .sf-links h2 { margin: 0; font-size: 1.1rem; }
-[data-section="things-to-do"] .sf-links ul { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
-[data-section="things-to-do"] .sf-links li { border: 0; }
-[data-section="things-to-do"] .sf-links a { min-height: 44px; gap: .4rem; padding: .45rem 0; }
-[data-section="things-to-do"] .sf-lead-pair { grid-area: lead; gap: clamp(18px, 2vw, 28px); }
-[data-section="things-to-do"] .sf-feed { grid-area: feed; gap: 20px; }
-[data-section="things-to-do"] .sf-calendars { grid-area: calendars; margin: 0; padding-top: 18px; }
-[data-section="things-to-do"] .sf-community { grid-area: community; }
+.section-front .sf-links h2 { margin: 0; font-size: 1.1rem; }
+.section-front .sf-links ul { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.section-front .sf-links li { border: 0; }
+.section-front .sf-links a { min-height: 44px; gap: .4rem; padding: .45rem 0; }
+.section-front .sf-calendars { grid-area: calendars; margin: 0; padding-top: 18px; }
+.section-front .sf-community { grid-area: community; }
 @media (max-width: 700px) {
-  [data-section="things-to-do"] .sf-links { display: block; padding-top: .6rem; }
+  .section-front .sf-links { display: block; padding-top: .6rem; }
 }
 
-[data-section="things-to-do"] .sf-lead-pair,
-[data-section="things-to-do"] .sf-feed { display: contents; }
-.section-front[data-section="things-to-do"] {
+.section-front .sf-lead-pair,
+.section-front .sf-feed { display: contents; }
+.section-front {
   grid-template-areas: "mast" "links" "feature" "agenda" "stories" "places" "calendars" "community";
 }
-[data-section="things-to-do"] .sf-lead-pair > :is(.sf-feature, .sf-empty) { grid-area: feature; }
-[data-section="things-to-do"] .sf-date-panel { grid-area: agenda; }
-[data-section="things-to-do"] .sf-feed > section { grid-area: stories; }
-[data-section="things-to-do"] .sf-feed > #places-to-go { grid-area: places; }
+.section-front .sf-lead-pair > :is(.sf-feature, .sf-empty) { grid-area: feature; }
+.section-front .sf-date-panel { grid-area: agenda; }
+.section-front .sf-feed > section { grid-area: stories; }
+.section-front .sf-feed > #places-to-go { grid-area: places; }
 @media (min-width: 701px) {
-  .section-front[data-section="things-to-do"] {
+  .section-front {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas: "mast mast" "links links" "feature feature" "agenda stories" "places places" "calendars calendars" "community community";
   }
-  [data-section="things-to-do"] .sf-feature:has(.sf-picture) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  [data-section="things-to-do"] .sf-feature .sf-picture { aspect-ratio: auto; min-height: clamp(220px, 25vw, 360px); }
-  [data-section="things-to-do"] .sf-feed > section[aria-label] { border-top: 3px solid var(--sf-accent); padding-top: 12px; }
-  [data-section="things-to-do"] .sf-stories li:first-child { padding-top: 0; }
+  .section-front .sf-feature:has(.sf-picture) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .section-front .sf-feature .sf-picture { aspect-ratio: auto; min-height: clamp(220px, 25vw, 360px); }
+  .section-front .sf-feed > section[aria-label] { border-top: 3px solid var(--sf-accent); padding-top: 12px; }
+  .section-front .sf-stories li:first-child { padding-top: 0; }
+}
+
+.section-front:is([data-section="local-life"], [data-section="food-drink"]) {
+  grid-template-areas: "mast" "links" "feature" "agenda" "stories" "community";
+}
+.section-front .sf-feed > .sf-places { grid-area: agenda; }
+@media (min-width: 701px) {
+  .section-front:is([data-section="local-life"], [data-section="food-drink"]) {
+    grid-template-areas: "mast mast" "links links" "feature feature" "agenda stories" "community community";
+  }
+  .section-front .sf-places { border-top: 3px solid var(--sf-accent); padding-top: 12px; }
 }
