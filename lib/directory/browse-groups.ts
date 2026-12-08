@@ -13,6 +13,7 @@ const descriptions: Partial<Record<keyof typeof categories,string>> = {
   "Education": "Find Gwinnett tutors, preschools, childcare providers and youth learning programs.",
   "Health": "Browse fitness studios, clinics, dentists and counseling providers serving Gwinnett County.",
   "Shopping": "Find Gwinnett boutiques, specialty shops and local makers by city.",
+  "Photography & Video": "Find Gwinnett photographers and videographers for family portraits, senior photos, headshots, weddings and real estate.",
   "Events": "Find Gwinnett event venues, photographers, DJs and party rental businesses.",
   "Professional Services": "Find Gwinnett marketing, accounting, insurance, legal and technology providers."
 };
@@ -27,7 +28,10 @@ export function groupFor(category = "Community") {
   return Object.entries(categories).find(([family, children]) => family === category || children.includes(category))?.[0] || category;
 }
 export function groupsFor(b: Pick<Business,"category"|"categories">) {
-  return new Set([b.category, ...(b.categories || [])].filter(Boolean).map(category => groupFor(category)));
+  const selected = [b.category, ...(b.categories || [])].filter(Boolean);
+  const groups = new Set(selected.map(category => groupFor(category)));
+  if (selected.includes("Weddings & Events")) groups.add("Events");
+  return groups;
 }
 export function groupUrl(name:string) {
   const slug = Object.keys(landings).find(key => landings[key].name === name);

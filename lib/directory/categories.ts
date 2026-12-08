@@ -62,7 +62,11 @@ export const categories = {
   ],
   Health: ["Clinics", "Dentists", "Counseling", "Fitness", "Senior Care"],
   Shopping: ["Grocery Stores & Supermarkets", "Boutiques", "Specialty Shops", "Local Makers"],
-  Events: ["Photographers", "DJs", "Venues", "Party Rentals", "Performers"],
+  "Photography & Video": [
+    "Photographers", "Videographers", "Family & Newborn", "Senior Portraits",
+    "Headshots", "Weddings & Events", "Real Estate Photography",
+  ],
+  Events: [ "DJs", "Venues", "Party Rentals", "Performers"],
   "Professional Services": [
     "Accounting",
     "Legal",
@@ -82,8 +86,11 @@ export const services = [
   "Appointment only",
 ];
 
-export const additionalCategoryLimit = 3;
-export const additionalCategoryError = `Choose up to ${additionalCategoryLimit} additional categories.`;
+export function additionalCategoryLimit(primary: string) {
+  const photography = categories["Photography & Video"];
+  return photography.includes(primary) ? photography.length - 1 : 3;
+}
+export const additionalCategoryError = (primary: string) => `Choose up to ${additionalCategoryLimit(primary)} additional categories.`;
 
 export function additionalCategories(primary: string, selected: string[]) {
   return Array.from(new Set(selected.filter(category => category !== primary)));

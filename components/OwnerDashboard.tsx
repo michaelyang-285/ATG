@@ -256,11 +256,11 @@ export default function OwnerDashboard() {
   }
   function resume(saved: Progress) {
     const draft = restoreDraft(saved.fields);
-    const overLimit = draft.categories.length > additionalCategoryLimit;
+    const overLimit = draft.categories.length > additionalCategoryLimit(draft.category);
     setUploadIssue(null);
     setForm(draft);
     setStep(overLimit ? 0 : saved.step === 4 && !draft.logo && !draft.skipLogo ? 3 : saved.step);
-    setMsg(overLimit ? additionalCategoryError : "");
+    setMsg(overLimit ? additionalCategoryError(draft.category) : "");
   }
   useEffect(()=>{
     if(!loaded || !session || !signupTier) return;
@@ -333,7 +333,7 @@ export default function OwnerDashboard() {
       if (!current) return current;
       const selected = current[k];
       if (selected.includes(v)) return { ...current, [k]: selected.filter(item => item !== v) };
-      if (k === "categories" && (v === current.category || selected.length >= additionalCategoryLimit)) return current;
+      if (k === "categories" && (v === current.category || selected.length >= additionalCategoryLimit(current.category))) return current;
       return { ...current, [k]: [...selected, v] };
     });
   }
@@ -391,9 +391,9 @@ export default function OwnerDashboard() {
     e.preventDefault();
     const newsletter = new FormData(e.currentTarget as HTMLFormElement).get("newsletter") === "yes";
     await run(async()=>{
-      if (form.categories.length > additionalCategoryLimit) {
+      if (form.categories.length > additionalCategoryLimit(form.category)) {
         setStep(0);
-        throw Error(additionalCategoryError);
+        throw Error(additionalCategoryError(form.category));
       }
       if ((step === 0 || step === 4) && form.name.length > 100) {
         setStep(0);
@@ -651,11 +651,11 @@ export default function OwnerDashboard() {
                   </select>
                 </label>
                 <details className="additional-categories">
-                  <summary>Additional categories <span>({form.categories.length} of {additionalCategoryLimit})</span></summary>
+                  <summary>Additional categories <span>({form.categories.length} of {additionalCategoryLimit(form.category)})</span></summary>
                   <p className="quiet" role="status">
-                    {form.categories.length > additionalCategoryLimit ? additionalCategoryError :
-                      form.categories.length === additionalCategoryLimit ? "Deselect a category to choose another." :
-                        "Optional. Choose up to three in addition to your primary category."}
+                    {form.categories.length > additionalCategoryLimit(form.category) ? additionalCategoryError(form.category) :
+                      form.categories.length === additionalCategoryLimit(form.category) ? "Deselect a category to choose another." :
+                        `Optional. Choose up to ${additionalCategoryLimit(form.category)} in addition to your primary category.`}
                   </p>
                   {Object.entries(categories).map(([group, items]) => (
                     <fieldset key={group}>
@@ -666,7 +666,7 @@ export default function OwnerDashboard() {
                           <label key={v}>
                             <input
                               type="checkbox"
-                              disabled={!form.categories.includes(v) && form.categories.length >= additionalCategoryLimit}
+                              disabled={!form.categories.includes(v) && form.categories.length >= additionalCategoryLimit(form.category)}
                               checked={form.categories.includes(v)}
                               onChange={() => toggle("categories", v)}
                             />

@@ -60,7 +60,7 @@ export function listing(input: any, email: string, uid: string) {
   if (providerType && !["independent", "organization"].includes(providerType)) invalid("listing type");
   if (!all.includes(category)) invalid("category");
   const extras = additionalCategories(category, choices("categories", all));
-  if (extras.length > additionalCategoryLimit) throw new Failure(400, additionalCategoryError);
+  if (extras.length > additionalCategoryLimit(category)) throw new Failure(400, additionalCategoryError(category));
   const logo = field("logo", false, 1000),
     gallery = input.gallery ?? [];
   if (!Array.isArray(gallery) || gallery.length > galleryLimit) invalid("photos");

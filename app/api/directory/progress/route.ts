@@ -8,7 +8,7 @@ export function POST(req:Request){return respond(async()=>{
     if (!Array.isArray(fields.categories) || fields.categories.some((value: unknown) => typeof value !== "string"))
       throw new Failure(400, "Check the additional categories.");
     fields.categories = additionalCategories(fields.category, fields.categories);
-    if (fields.categories.length > additionalCategoryLimit) throw new Failure(400, additionalCategoryError);
+    if (fields.categories.length > additionalCategoryLimit(fields.category)) throw new Failure(400, additionalCategoryError(fields.category));
   }
   if (fields.id) {
     const existing = await db().from("directory_entries").select("id").eq("id", listingId)
