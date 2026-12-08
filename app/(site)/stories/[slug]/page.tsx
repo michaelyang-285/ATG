@@ -422,18 +422,19 @@ export default async function Page({ params }: { params: { slug: string } }) {
     ...(mallGuide && {isAccessibleForFree:true, about:{"@type":"Place",name:"Gwinnett Place Mall",address:{"@type":"PostalAddress",addressLocality:"Duluth",addressRegion:"GA",addressCountry:"US"}}}),
     ...(story.guideRestaurants && { ...tacoGuideSchema(canonical, story.title, body, story.guideRestaurants), "@id": canonical + "#article" }),
   };
-  const guideSchema = mallGuide || budgetGuide ? [
+  const faqItems = body.find(block => block._type === "faq")?.items;
+  const guideSchema = [
     structured,
-    {"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[
+    ...(mallGuide || budgetGuide ? [{"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[
       {"@type":"ListItem",position:1,name:"Home",item:"https://allthingsgwinnett.com/"},
       {"@type":"ListItem",position:2,name:"Local life",item:"https://allthingsgwinnett.com/local-life"},
       {"@type":"ListItem",position:3,name:story.title,item:canonical}
-    ]},
-    {"@context":"https://schema.org","@type":"FAQPage","@id":canonical+"#questions",
-      mainEntity:body.find(block=>block._type==="faq")?.items?.map((item:{question:string;answer:{children:{text:string}[]}[]})=>({
+    ]}] : []),
+    ...(faqItems?.length ? [{"@context":"https://schema.org","@type":"FAQPage","@id":canonical+"#questions",
+      mainEntity:faqItems.map((item:{question:string;answer:{children:{text:string}[]}[]})=>({
         "@type":"Question",name:item.question,acceptedAnswer:{"@type":"Answer",text:item.answer.map(row=>row.children.map(span=>span.text).join("")).join(" ")}
-      }))}
-  ] : structured;
+      }))}] : [])
+  ];
   return (
     <main id="main" className="site-width page-content">
       <article className={mallGuide ? "article mall-guide" : diningGuide ? "article dining-guide" : "article"}>
