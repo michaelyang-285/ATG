@@ -118,9 +118,8 @@ export default function SectionFront({ section, stories, businesses, filtered }:
     {section === "things-to-do" && sectionLinks}
     {section === "food-drink" ? feature :
       <div className="sf-lead-pair">
-        {section === "local-life" && feature}
+        {feature}
         <SectionAgenda section={section} />
-        {section === "things-to-do" && feature}
       </div>}
     <div className="sf-columns">
       <div className="sf-feed">
