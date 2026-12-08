@@ -1,3 +1,4 @@
+import { hasActiveDirectoryPlan } from "@/lib/directory/paid-status";
 import { db } from "@/lib/directory/server";
 import { eventStore } from "@/lib/community-event-store";
 
@@ -8,14 +9,17 @@ type Kind = "profile" | "event";
 async function deliver(kind: Kind, alert: Alert) {
   const key = process.env.SUBMISSION_ALERT_RESEND_KEY;
   if (!key) throw Error("Submission email delivery is unavailable");
-  const label = kind === "event" ? "event" : "directory profile";
+  let label = kind === "event" ? "event" : "directory profile";
   const title = alert.title.replace(/[\r\n]+/g, " ").trim();
   const contactLines: string[] = [];
   if (kind === "profile") {
     const { data, error } = await db().from("directory_entries")
-      .select("contact").eq("id", alert.id).maybeSingle();
+      .select("contact,premium_until").eq("id", alert.id).single();
     if (error) throw error;
-    const contact = data?.contact;
+    const plan = hasActiveDirectoryPlan(data.premium_until) ? "Paid" : "Free";
+    label = plan.toLowerCase() + " directory profile";
+    contactLines.push("Directory plan: " + plan);
+    const contact = data.contact;
     const name = [contact?.firstName, contact?.lastName].filter(Boolean).join(" ").trim();
     contactLines.push("Submitted by: " + (name || "Unavailable"), "Email: " + (contact?.email || "Unavailable"), "");
   }
