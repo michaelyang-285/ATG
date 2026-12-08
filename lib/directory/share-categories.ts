@@ -58,6 +58,7 @@ const palettes: Record<string,[string,string]> = {
   "Home & Property": ["#253027","#CFEBB9"], "Faith & Worship": ["#30283A","#EFDBAB"],
   "Community": ["#183239","#B6E8E4"], "Education": ["#213149","#C2DFFF"],
   "Shopping": ["#38242C","#FFD2BD"], "Events": ["#30233F","#E5C9F6"],
+  "Photography & Video": ["#24223A","#E4CCFF"],
   "Local directory": ["#252521","#FFD2AD"],
 };
 
