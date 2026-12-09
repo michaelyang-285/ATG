@@ -70,6 +70,7 @@ export const categories = {
   "Professional Services": [
     "Accounting",
     "Legal",
+    "Notary Services",
     "Real Estate",
     "Insurance",
     "Marketing",
