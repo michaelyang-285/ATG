@@ -1,4 +1,5 @@
 import { BotIdClient } from "botid/client";
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import "@/styles/globals.css";
 const contract =
@@ -56,6 +57,7 @@ gtag('js', new Date());`,
           dangerouslySetInnerHTML={{ __html: `<!-- ${contract} -->` }}
         />
         {children}
+        <Analytics />
       </body>
     </html>
   );
