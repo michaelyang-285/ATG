@@ -1,3 +1,4 @@
+import { attributionMetadata } from "@/lib/directory/ga4-purchase";
 import Stripe from "stripe";
 import { hasActiveDirectoryPlan } from "@/lib/directory/paid-status";
 import { confirmDirectoryCheckout } from "@/lib/directory/subscription";
@@ -26,7 +27,7 @@ export function POST(req: Request) {
   return respond(async () => {
     await human();
     const user = await owner(req),
-      { id, purpose } = await req.json();
+      { id, purpose, attribution } = await req.json();
     const table = db().from("directory_entries");
     const { data, error } = await table
       .select(
@@ -63,7 +64,7 @@ export function POST(req: Request) {
         data.checkout_session,
       );
       if (prior.mode === "subscription" && prior.status === "open" && prior.amount_subtotal === 1200)
-        return { url: prior.url };
+        return { url: prior.url, isCheckout: true };
       if (prior.mode === "subscription" && prior.status === "complete") {
         return { submitted: true };
       }
@@ -88,7 +89,7 @@ export function POST(req: Request) {
         ],
         client_reference_id: id,
         subscription_data: {
-          metadata: { directory_entry: id, plan: "atg_annual" },
+          metadata: { directory_entry: id, plan: "atg_annual", ...attributionMetadata(attribution) },
         },
         customer_email: user.email,
         success_url: home + "?payment=returned&listing=" + encodeURIComponent(id),
@@ -106,6 +107,6 @@ export function POST(req: Request) {
       .eq("id", id)
       .eq("checkout_attempt", data.checkout_attempt);
     if (saved.error) throw saved.error;
-    return { url: session.url };
+    return { url: session.url, isCheckout: true };
   });
 }

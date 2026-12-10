@@ -1,4 +1,5 @@
 "use client";
+import { checkoutAttribution, trackCheckoutStart } from "@/lib/directory/ga4-browser";
 import { directoryWebLink } from "@/lib/directory/web-link";
 import { eligibleLocation, areaError } from "@/lib/directory/business-location";
 import BusinessLocationFields from "./BusinessLocationFields";
@@ -364,7 +365,8 @@ export default function OwnerDashboard() {
   }
   async function openCheckout(id: string, purpose: "listing" | "billing" = "listing") {
     setCheckout({id, purpose});
-    const {url, completed, submitted} = await api("checkout", {id, purpose});
+    const attribution = await checkoutAttribution().catch(() => undefined);
+    const {url, completed, submitted, isCheckout} = await api("checkout", {id, purpose, attribution});
     if (submitted || completed) {
       window.location.assign("/account?" + new URLSearchParams({ payment: "returned", listing: id }));
       return;
@@ -376,6 +378,7 @@ export default function OwnerDashboard() {
     } catch {
       // Checkout works even when browser storage is unavailable.
     }
+    if (isCheckout) await trackCheckoutStart().catch(() => undefined);
     window.location.assign(url);
   }
 
