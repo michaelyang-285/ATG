@@ -232,7 +232,7 @@ export default function OwnerDashboard() {
           // Session storage still prevents a repeat in this tab.
         }
         sessionStorage.removeItem("atg-directory-checkout");
-        gtag("event", "directory_upgrade", { value: 9, currency: "USD" });
+        gtag("event", "directory_upgrade", { value: 12, currency: "USD" });
       })
       .catch(() => {
         if (!controller.signal.aborted && new URLSearchParams(location.search).has("payment")) {
