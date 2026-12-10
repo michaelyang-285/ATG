@@ -1,3 +1,4 @@
+import { reportDirectoryInvoice } from "@/lib/directory/ga4-purchase";
 import { notifySubmission } from "@/lib/submission-alerts";
 import Stripe from "stripe";
 import { confirmDirectoryCheckout, syncDirectorySubscription } from "@/lib/directory/subscription";
@@ -47,6 +48,7 @@ export function POST(req: Request) {
         if (sub && invoice.status === "paid") {
           const current = await stripe.subscriptions.retrieve(typeof sub === "string" ? sub : sub.id);
           await syncDirectorySubscription(current, invoice.id);
+          await reportDirectoryInvoice(invoice, current.metadata);
         }
       } else if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
         const subscription = event.data.object;
