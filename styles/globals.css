@@ -512,11 +512,12 @@ img {
   margin-block-end: 1.75rem;
 }
 .article figure > img + figcaption {
-  margin-top: .375rem;
-  color: #53534e;
+  padding: .5rem .75rem;
+  border-inline-start: 3px solid var(--orange);
+  background: var(--surface);
+  color: #494943;
   font-size: .875rem;
   line-height: 1.45;
-  font-style: italic;
 }
 .article-body p {
   margin-bottom: 24px;
