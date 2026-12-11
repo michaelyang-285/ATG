@@ -508,6 +508,16 @@ img {
 .article .story-image {
   margin-block: 24px;
 }
+.article figure:has(> img + figcaption) {
+  margin-block-end: 1.75rem;
+}
+.article figure > img + figcaption {
+  margin-top: .375rem;
+  color: #53534e;
+  font-size: .875rem;
+  line-height: 1.45;
+  font-style: italic;
+}
 .article-body p {
   margin-bottom: 24px;
 }
