@@ -64,7 +64,7 @@ export default async function Page({ params, searchParams }: Props) {
   if (!result) notFound();
   const { occurrence: e, showtimes } = result;
   const url = safeUrl(e.url),
-    pageUrl = eventPublisher.url + occurrencePath(e),
+    pageUrl = new URL(occurrencePath(e), eventPublisher.url).href,
     atgOrganizesEvent = /^(all things gwinnett|atg)$/i.test(e.organizer?.trim() || ""),
     ticketUrl = safeUrl(e.ticketUrl),
     price = e.cost === "free" ? 0 : e.price;
