@@ -1111,3 +1111,33 @@ body select:not([multiple]):not([size]):focus-visible {
 
 .article .release-nav a:hover { text-decoration: underline; }
 .article .release-lead .story-image { margin-bottom: 0; }
+
+/* A release's own place and date precede its opening paragraph. */
+.article header:has(+ .article-body > .release-dateline) { margin-bottom: 24px; }
+.article header:has(+ .article-body > .release-dateline) .release-lead { margin-bottom: 0; }
+.release-dateline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  font-size: .9375rem;
+  line-height: 1.5;
+}
+.release-dateline :is(strong, time) { display: inline-flex; align-items: center; gap: 7px; }
+.release-dateline strong { font-weight: 700; }
+.release-dateline strong svg { color: var(--text-orange); flex: none; }
+.release-dateline time { position: relative; color: #575752; font-weight: 500; }
+.release-dateline time::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  height: 1em;
+  border-left: 1px solid var(--rule);
+}
+@media (max-width: 480px) {
+  .release-dateline { column-gap: 24px; font-size: .875rem; }
+  .release-dateline time::before { left: -12px; }
+  .release-dateline :is(strong, time) { gap: 5px; }
+}

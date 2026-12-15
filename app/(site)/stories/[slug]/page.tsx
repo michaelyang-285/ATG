@@ -26,6 +26,7 @@ import {
 } from "@/lib/publication";
 import "@/styles/story-guide.css";
 import { RecruitDirectory, RecruitSchoolTotals, StoryCallout } from "@/components/StoryCallout";
+import { releaseDateline } from "@/components/ReleaseDateline";
 import { StoryByline } from "@/components/StoryByline";
 import { StoryImage } from "@/components/Publication";
 import { cache } from "react";
@@ -408,6 +409,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
   }
   const locations = story.format === "guide" ? guideContentLocations(body) : [];
   const release = isPressRelease(story);
+  const dateline = release && releaseDateline(readingBlocks[0]);
   const structured = {
     ...(locations.length > 0 && {contentLocation: locations}),
     "@context": "https://schema.org",
@@ -465,9 +467,10 @@ export default async function Page({ params }: { params: { slug: string } }) {
           )}
         </header>
         <div className="article-body">
+          {dateline}
           {mallGuide && <GuideMenu blocks={articleBody} />}
           <PortableText
-            value={mallGuide ? groupGuideSources(readingBlocks) : diningGuide ? diningBlocks(readingBlocks) : readingBlocks}
+            value={mallGuide ? groupGuideSources(readingBlocks) : diningGuide ? diningBlocks(readingBlocks) : dateline ? readingBlocks.slice(1) : readingBlocks}
             components={{
               block: {
                 h2: ({children,value}) => {
