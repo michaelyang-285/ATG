@@ -124,7 +124,13 @@ export const sections = [
   { slug: "things-to-do", label: "Things to do" },
   { slug: "local-life", label: "Local life" },
 ];
+export const releasesPath = "/local-life/press-releases";
+export function isPressRelease(story: Story) {
+  return story.section === "local-life" &&
+    !!story.categories?.some(category => category?.slug === "press-releases");
+}
 export function storyLabel(s: Story) {
+  if (isPressRelease(s)) return "Press release";
   return sections.find((x) => x.slug === sectionOf(s))?.label || "Local life";
 }
 export function storyHref(s: Story) {

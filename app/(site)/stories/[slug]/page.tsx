@@ -17,6 +17,8 @@ import {
   PUBLISHED,
   STORY_FIELDS,
   storyLabel,
+  isPressRelease,
+  releasesPath,
   storyAuthor,
   imageUrl,
   safeUrl,
@@ -405,10 +407,12 @@ export default async function Page({ params }: { params: { slug: string } }) {
     });
   }
   const locations = story.format === "guide" ? guideContentLocations(body) : [];
+  const release = isPressRelease(story);
   const structured = {
     ...(locations.length > 0 && {contentLocation: locations}),
     "@context": "https://schema.org",
-    "@type": "BlogPosting",
+    "@type": release ? "Article" : "BlogPosting",
+    ...(release && {genre: "Press release", articleSection: "Local life"}),
     "@id": canonical,
     ...(datasets.length > 0 && { hasPart: datasets }),
     headline: story.title,
@@ -417,7 +421,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
     datePublished: story.publishedAt,
     dateModified: story.updatedAt,
     image: imageUrl(story.image) || undefined,
-    author: storyAuthor(story.author),
+    author: release && story.author?.name ? {"@type":"Organization", name: story.author.name} : storyAuthor(story.author),
     publisher,
     ...(mallGuide && {isAccessibleForFree:true, about:{"@type":"Place",name:"Gwinnett Place Mall",address:{"@type":"PostalAddress",addressLocality:"Duluth",addressRegion:"GA",addressCountry:"US"}}}),
     ...(story.guideRestaurants && { ...tacoGuideSchema(canonical, story.title, body, story.guideRestaurants), "@id": canonical + "#article" }),
@@ -441,19 +445,22 @@ export default async function Page({ params }: { params: { slug: string } }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(guideSchema).replace(/</g, "\\u003c") }} />
         <header>
           {mallGuide && <nav aria-label="Breadcrumb" className="mall-crumbs"><Link href="/">Home</Link> / <Link href="/local-life">Local life</Link> / Gwinnett Place Mall</nav>}
-          {story.guideRestaurants ? <nav aria-label="Breadcrumb" style={{display:"flex",flexWrap:"wrap",alignItems:"baseline",gap:"0.45rem",fontSize:"0.875rem",marginBottom:"1rem"}}><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/food-drink">Food &amp; drink</Link><span aria-hidden="true">/</span><span aria-current="page">{story.title}</span></nav> : <p className="story-label">{storyLabel(story)}</p>}
+          {release ? <nav className="story-label release-nav" aria-label="Breadcrumb">
+            <Link href="/local-life">Local life</Link><span aria-hidden="true"> / </span>
+            <Link href={releasesPath}>Press releases</Link>
+          </nav> : story.guideRestaurants ? <nav aria-label="Breadcrumb" style={{display:"flex",flexWrap:"wrap",alignItems:"baseline",gap:"0.45rem",fontSize:"0.875rem",marginBottom:"1rem"}}><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/food-drink">Food &amp; drink</Link><span aria-hidden="true">/</span><span aria-current="page">{story.title}</span></nav> : <p className="story-label">{storyLabel(story)}</p>}
           <h1>{story.title}</h1>
           {story.excerpt && <p className="lead-deck">{story.excerpt}</p>}
           <p className="byline"><StoryByline story={story} /></p>
           {diningGuide && <DiningMenu blocks={readingBlocks} />}
           {leadSummary && <div className="article-body"><StorySummary value={leadSummary} /></div>}
-          {mallLeadImage ? <GuideLeadImage original={mallLeadImage} alt={story.image?.alt} caption={story.image?.caption} /> : diningGuide ? (
-            <figure className="dining-lead">
+          {mallLeadImage ? <GuideLeadImage original={mallLeadImage} alt={story.image?.alt} caption={story.image?.caption} /> : diningGuide || release ? (
+            <figure className={release ? "release-lead" : "dining-lead"}>
               <StoryImage story={story} priority quality={70} sizes="(max-width: 760px) calc(100vw - 40px), 760px" />
               {(story.image?.caption || story.image?.credit) && <figcaption>{[story.image?.caption, story.image?.credit].filter(Boolean).join(" · ")}</figcaption>}
             </figure>
           ) : <StoryImage story={story} priority quality={70} sizes="(max-width: 760px) calc(100vw - 40px), 760px" />}
-          {!diningGuide && story.image?.credit && (
+          {!diningGuide && !release && story.image?.credit && (
             <p className="quiet">Photo: {story.image.credit}</p>
           )}
         </header>

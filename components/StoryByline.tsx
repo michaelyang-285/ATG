@@ -1,4 +1,4 @@
-import { formatDate, type Story } from "@/lib/publication";
+import { formatDate, isPressRelease, type Story } from "@/lib/publication";
 
 const clock = new Intl.DateTimeFormat("en-US", {
   hour: "numeric",
@@ -15,7 +15,7 @@ export function StoryByline({ story }: { story: Story }) {
   const { author, publishedAt, updatedAt } = story;
   return (
     <>
-      {author?.name && <>By {author.slug ? <a href={"/authors/" + encodeURIComponent(author.slug)}>{author.name}</a> : author.name}</>}
+      {author?.name && <>{isPressRelease(story) ? "Issued by " : "By "}{author.slug ? <a href={"/authors/" + encodeURIComponent(author.slug)}>{author.name}</a> : author.name}</>}
       {publishedAt && <>{author?.name && " · "}Published <StoryTime value={publishedAt} /></>}
       {updatedAt && <> · Updated <StoryTime value={updatedAt} /></>}
     </>
