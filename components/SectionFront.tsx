@@ -4,7 +4,7 @@ import { branchName, publicAddress } from "@/lib/directory/branch";
 import { food, groupsFor, groupUrl } from "@/lib/directory/browse-groups";
 import { facebookGroup } from "@/lib/gwinnett";
 import group from "@/lib/facebook-group.json";
-import { formatDate, isGuide, storyHref, type Business, type Story } from "@/lib/publication";
+import { formatDate, isGuide, isPressRelease, releasesPath, storyHref, type Business, type Story } from "@/lib/publication";
 import { DirectionIcon } from "./DirectionIcon";
 import { StoryImage } from "./Publication";
 import CalendarHighlights from "./CalendarHighlights";
@@ -35,7 +35,7 @@ const sections = {
     title: "Local life",
     deck: "Schools, neighborhoods, and the numbers behind the changes you see across Gwinnett.",
     explore: "Around the county",
-    links: [["GCPS school dates", "/events/gcps"], ["Library programs", "/events/gwinnett-libraries"], ["Explore by area", "/areas"]],
+    links: [["GCPS school dates", "/events/gcps"], ["Library programs", "/events/gwinnett-libraries"], ["Explore by area", "/areas"], ["Press releases", releasesPath]],
     more: "More local stories",
     community: "What’s changing in your neighborhood?",
     prompt: "Bring your school questions, share what you’ve noticed on your street, or ask someone who’s lived here a little longer.",
@@ -76,6 +76,27 @@ function MoreStories({ stories, heading }: { stories: Story[]; heading: string }
   </section>;
 }
 
+export function ReleaseList({ stories, archive = false }: { stories: Story[]; archive?: boolean }) {
+  const Title = archive ? "h2" : "h3";
+  return <ul className="sf-release-list">
+    {stories.map(story => (
+      <li key={story._id}>
+        {story.image?.asset && <div className="sf-release-thumb">
+          <StoryImage story={story} sizes="(max-width: 650px) calc(100vw - 40px), 260px" />
+        </div>}
+        <div>
+          <p className="sf-byline">
+            {story.author?.name && <span>{story.author.name}</span>}
+            {story.publishedAt && <time dateTime={story.publishedAt}>{formatDate(story.publishedAt)}</time>}
+          </p>
+          <Title><Link href={storyHref(story)}>{story.title}</Link></Title>
+          {story.excerpt && <p className="sf-note">{story.excerpt}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>;
+}
+
 function FoodListings({ businesses, lead }: { businesses: Business[]; lead?: Story }) {
   const places = businesses.filter(b => groupsFor(b).has(food));
   if (!places.length) return null;
@@ -105,8 +126,9 @@ export default function SectionFront({ section, stories, businesses, filtered }:
   section: Section; stories: Story[]; businesses: Business[]; filtered: boolean;
 }) {
   const desk = sections[section];
-  const [lead, ...more] = stories;
-  const feature = lead ? <Feature story={lead} /> : <div className="sf-empty">
+  const releases = stories.filter(isPressRelease);
+  const [lead, ...more] = stories.filter(story => !isPressRelease(story));
+  const feature = lead ? <Feature story={lead} /> : releases.length ? null : <div className="sf-empty">
     <h2>{filtered ? "No stories match this selection." : "The first stories are on their way."}</h2>
     {filtered && <Link className="sf-action" href={'/' + section}>Clear story filters <DirectionIcon /></Link>}
   </div>;
@@ -127,6 +149,11 @@ export default function SectionFront({ section, stories, businesses, filtered }:
         {section === "things-to-do" && <PlacesToGo />}
       </div>
     </div>
+    {releases.length > 0 && <section className="sf-releases" aria-labelledby="press-title">
+      <h2 id="press-title"><Link href={releasesPath}>Press releases <DirectionIcon /></Link></h2>
+      <ReleaseList stories={releases.slice(0, 3)} />
+      {releases.length > 3 && <Link className="sf-action" href={releasesPath}>All press releases <DirectionIcon /></Link>}
+    </section>}
     {section === "things-to-do" && <CalendarHighlights sectionFront />}
     <aside className="sf-community"><div><h2>{desk.community}</h2><p>{desk.prompt}</p></div>
       <a href={facebookGroup} target="_blank" rel="noopener noreferrer">Join {group.memberCountDisplay} members <DirectionIcon external /></a>

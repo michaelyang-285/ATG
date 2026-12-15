@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 const origin = "https://allthingsgwinnett.com";
 const pages = [
-  "/", "/food-drink", "/things-to-do", "/local-life", "/guides", "/areas",
+  "/", "/food-drink", "/things-to-do", "/local-life", "/local-life/press-releases", "/guides", "/areas",
   "/events", "/this-weekend", "/events/pokemon", "/events/gcps",
   "/events/gwinnett-libraries", "/events/submit", "/deals", "/directory",
   "/newsletter", "/about", "/advertise", "/contact", "/contribute",
