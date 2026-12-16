@@ -1,3 +1,4 @@
+import { cities } from "@/lib/gwinnett";
 import { directoryWebLink } from "./web-link";
 import { formatServiceAreas, serviceAreaCities } from "./locations";
 import { hoursError, validTime, type DayHours } from "./hours";
@@ -47,8 +48,10 @@ export function listing(input: any, email: string, uid: string) {
   if (typeof summary !== "string" || !summary.trim()) invalid("business description");
   if (descriptionLength(summary) > descriptionLimit)
     throw new Failure(400, "Shorten your business description to 1,000 characters or fewer.");
-  const neighborhood = formatServiceAreas(serviceAreaCities(field("neighborhood", true)));
-  if (!neighborhood) invalid("service area");
+  const areas = serviceAreaCities(field("neighborhood", true));
+  if (!areas.some(city => cities.includes(city)))
+    throw new Failure(400, "Select at least one Gwinnett city you serve or All of Gwinnett.");
+  const neighborhood = formatServiceAreas(areas);
   const week = input.weeklyHours;
   if (week != null) {
     const error = hoursError(week);
