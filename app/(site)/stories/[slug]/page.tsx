@@ -82,7 +82,8 @@ const getStory = cache((slug: string) => {
     if (snapshot) {
       const json = snapshot.startsWith("gzip:") ? gunzipSync(Buffer.from(snapshot.slice(5), "base64")).toString("utf8") : snapshot;
       const preview: Story & {guideRestaurants?: GuideRestaurant[]} = JSON.parse(json);
-      if (preview.slug === slug) return preview;
+      // Older snapshots predate the comparison table and hide the current Sanity media.
+      if (preview.slug === slug && preview.body?.some(block => block._key === "localcompare")) return preview;
     }
   }
   const selector = slug === diningGuideSlug ? '_id == "atg-jamaican-restaurants-gwinnett"' : "slug.current==$slug";
