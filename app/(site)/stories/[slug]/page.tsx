@@ -431,7 +431,8 @@ export default async function Page({ params }: { params: { slug: string } }) {
     dateModified: story.updatedAt,
     image: cover ? {
       "@type":"ImageObject", url:cover, contentUrl:cover, width:1200, height:675,
-      description:story.image?.alt, creditText:story.image?.credit
+      description:story.image?.alt, creditText:story.image?.credit,
+      ...(story.image?.credit && story.image.credit === story.author?.name && {creator: storyAuthor(story.author)})
     } : imageUrl(story.image) || undefined,
     ...(upscale && faqItems?.length && {hasPart: {"@id":canonical+"#questions"}}),
     ...(upscale && diningSchema(canonical, story.title, rows,
@@ -486,6 +487,13 @@ export default async function Page({ params }: { params: { slug: string } }) {
             components={{
               block: {
                 h2: ({children,value}) => {
+                  const row = rows.find(r => r.legacyId === value._key);
+                  if (row) return (
+                    <h2 id={row.id}>
+                      <span id={row.id !== row.legacyId ? row.legacyId : undefined}>{children}</span>
+                      {" – "}{row.city}
+                    </h2>
+                  );
                   if (mallGuide || diningGuide || upscale) return <h2 id={value._key}>{children}</h2>;
                   const heading = value.children?.map(span => String(span.text || "")).join("") || "";
                   if (!story.guideRestaurants || !/^\d+\. /.test(heading) || !heading.includes(" | ")) return <h2>{children}</h2>;

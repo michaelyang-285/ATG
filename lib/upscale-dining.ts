@@ -21,9 +21,9 @@ export function diningRows(blocks: Block[]) {
           .join("")
           .replace(/^\d+\. /, "") === name,
     );
-    const id = blocks[index]?._key;
+    const legacyId = blocks[index]?._key;
     const rating = blocks.find(
-      (b) => b._key === id?.replace(/^heading/, "rating"),
+      (b) => b._key === legacyId?.replace(/^heading/, "rating"),
     );
     const field = (key: string) =>
       rating?.children?.find((s) => s._key === key)?.text?.trim();
@@ -48,6 +48,8 @@ export function diningRows(blocks: Block[]) {
       }
     }
     const profile = links.find((m) => m.key === "atgprofile")?.href;
+    // The profile slug stays stable through display-name edits.
+    const id = profile?.match(/\/directory\/([a-z0-9-]+)\/?$/)?.[1] || legacyId;
     const menu = links.find((m) =>
       /^(Menu|Sugarloaf menu|Dinner menu|Steaks and chops|Suwanee menu and reservations|Dacula menu and dinner reservations)$/i.test(
         m.label,
@@ -61,6 +63,7 @@ export function diningRows(blocks: Block[]) {
       city,
       why,
       id,
+      legacyId,
       score,
       count,
       address,
