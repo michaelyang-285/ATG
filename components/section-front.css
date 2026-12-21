@@ -245,3 +245,9 @@
   .sf-release-list > li { flex-direction: column; align-items: stretch; }
   .sf-release-thumb { flex-basis: auto; }
 }
+
+.section-front .sf-feature .sf-picture:has(.story-image-tall) {
+  aspect-ratio: 5 / 4;
+  width: 100%;
+  align-self: stretch;
+}
