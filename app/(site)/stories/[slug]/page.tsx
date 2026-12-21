@@ -1,3 +1,5 @@
+import { diningRows, diningSchema, upscaleSlug } from "@/lib/upscale-dining";
+import { RestaurantIndex, DinerPost } from "@/components/RestaurantIndex";
 import { gunzipSync } from "node:zlib";
 import { DiningDetour, DiningMenu, DiningStop, diningBlocks, diningGuideSlug } from "@/components/DiningGuide";
 import {publisher} from "@/lib/publisher";
@@ -410,6 +412,11 @@ export default async function Page({ params }: { params: { slug: string } }) {
   const locations = story.format === "guide" ? guideContentLocations(body) : [];
   const release = isPressRelease(story);
   const dateline = release && releaseDateline(readingBlocks[0]);
+  const upscale = params.slug === upscaleSlug;
+  // Use the cover on listing cards and social previews. The full photo appears at Pampas.
+  const rows = upscale ? diningRows(readingBlocks) : [];
+  const cover = upscale && imageUrl(story.image, 1200, 675, "jpg");
+  const faqItems = body.find(block => block._type === "faq")?.items;
   const structured = {
     ...(locations.length > 0 && {contentLocation: locations}),
     "@context": "https://schema.org",
@@ -418,17 +425,22 @@ export default async function Page({ params }: { params: { slug: string } }) {
     "@id": canonical,
     ...(datasets.length > 0 && { hasPart: datasets }),
     headline: story.title,
-    description: story.excerpt,
+    description: (upscale && story.seo?.description) || story.excerpt,
     mainEntityOfPage: canonical,
     datePublished: story.publishedAt,
     dateModified: story.updatedAt,
-    image: imageUrl(story.image) || undefined,
+    image: cover ? {
+      "@type":"ImageObject", url:cover, contentUrl:cover, width:1200, height:675,
+      description:story.image?.alt, creditText:story.image?.credit
+    } : imageUrl(story.image) || undefined,
+    ...(upscale && faqItems?.length && {hasPart: {"@id":canonical+"#questions"}}),
+    ...(upscale && diningSchema(canonical, story.title, rows,
+      body.find(b => b._key === "parksideextra")?.markDefs?.find(m => m._key === "park")?.href)),
     author: release && story.author?.name ? {"@type":"Organization", name: story.author.name} : storyAuthor(story.author),
     publisher,
     ...(mallGuide && {isAccessibleForFree:true, about:{"@type":"Place",name:"Gwinnett Place Mall",address:{"@type":"PostalAddress",addressLocality:"Duluth",addressRegion:"GA",addressCountry:"US"}}}),
     ...(story.guideRestaurants && { ...tacoGuideSchema(canonical, story.title, body, story.guideRestaurants), "@id": canonical + "#article" }),
   };
-  const faqItems = body.find(block => block._type === "faq")?.items;
   const guideSchema = [
     structured,
     ...(mallGuide || budgetGuide ? [{"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[
@@ -450,19 +462,19 @@ export default async function Page({ params }: { params: { slug: string } }) {
           {release ? <nav className="story-label release-nav" aria-label="Breadcrumb">
             <Link href="/local-life">Local life</Link><span aria-hidden="true"> / </span>
             <Link href={releasesPath}>Press releases</Link>
-          </nav> : story.guideRestaurants ? <nav aria-label="Breadcrumb" style={{display:"flex",flexWrap:"wrap",alignItems:"baseline",gap:"0.45rem",fontSize:"0.875rem",marginBottom:"1rem"}}><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/food-drink">Food &amp; drink</Link><span aria-hidden="true">/</span><span aria-current="page">{story.title}</span></nav> : <p className="story-label">{storyLabel(story)}</p>}
+          </nav> : (upscale || story.guideRestaurants) ? <nav aria-label="Breadcrumb" style={{display:"flex",flexWrap:"wrap",alignItems:"baseline",gap:"0.45rem",fontSize:"0.875rem",marginBottom:"1rem"}}><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/food-drink">Food &amp; drink</Link><span aria-hidden="true">/</span><span aria-current="page">{story.title}</span></nav> : <p className="story-label">{storyLabel(story)}</p>}
           <h1>{story.title}</h1>
           {story.excerpt && <p className="lead-deck">{story.excerpt}</p>}
           <p className="byline"><StoryByline story={story} /></p>
           {diningGuide && <DiningMenu blocks={readingBlocks} />}
           {leadSummary && <div className="article-body"><StorySummary value={leadSummary} /></div>}
-          {mallLeadImage ? <GuideLeadImage original={mallLeadImage} alt={story.image?.alt} caption={story.image?.caption} /> : diningGuide || release ? (
+          {upscale ? null : mallLeadImage ? <GuideLeadImage original={mallLeadImage} alt={story.image?.alt} caption={story.image?.caption} /> : diningGuide || release ? (
             <figure className={release ? "release-lead" : "dining-lead"}>
               <StoryImage story={story} priority quality={70} sizes="(max-width: 760px) calc(100vw - 40px), 760px" />
               {(story.image?.caption || story.image?.credit) && <figcaption>{[story.image?.caption, story.image?.credit].filter(Boolean).join(" · ")}</figcaption>}
             </figure>
           ) : <StoryImage story={story} priority quality={70} sizes="(max-width: 760px) calc(100vw - 40px), 760px" />}
-          {!diningGuide && !release && story.image?.credit && (
+          {!upscale && !diningGuide && !release && story.image?.credit && (
             <p className="quiet">Photo: {story.image.credit}</p>
           )}
         </header>
@@ -474,7 +486,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
             components={{
               block: {
                 h2: ({children,value}) => {
-                  if (mallGuide || diningGuide) return <h2 id={value._key}>{children}</h2>;
+                  if (mallGuide || diningGuide || upscale) return <h2 id={value._key}>{children}</h2>;
                   const heading = value.children?.map(span => String(span.text || "")).join("") || "";
                   if (!story.guideRestaurants || !/^\d+\. /.test(heading) || !heading.includes(" | ")) return <h2>{children}</h2>;
                   const [name, detail] = heading.split(" | ");
@@ -489,7 +501,11 @@ export default async function Page({ params }: { params: { slug: string } }) {
                     </h3>
                   ) : <h3>{children}</h3>;
                 },
-                normal: ({children,value}) => story.guideRestaurants && value.children?.some(s => /^Google ★|^Go to the Directory$/.test(String(s.text || "").trim()))
+                normal: ({children,value}) => upscale && /^dinermedia[0-9]+$/.test(value._key || "")
+                  ? <DinerPost href={String(value.markDefs?.[0]?.href || "")} title={String(value.children?.[0]?.text || "Restaurant visit")}>{children}</DinerPost>
+                  : upscale && /^visit[0-9]+$/.test(value._key || "")
+                  ? <p className="restaurant-hours">{children}</p>
+                  : story.guideRestaurants && value.children?.some(s => /^Google ★|^Go to the Directory$/.test(String(s.text || "").trim()))
                   ? <RestaurantLinks spans={value.children.map(s => ({text:String(s.text || ""),marks:Array.isArray(s.marks) ? s.marks : []}))} marks={(value.markDefs || []).map(m => ({_key:m._key,href:typeof m.href === "string" ? m.href : undefined}))}/>
                   : mallGuide && mallNoteIds.has(value._key) ? <p className="mall-figure-note" id={value._key}>{children}</p>
                   : diningGuide && value._key === "dining-rating-note" ? <p className="dining-method">{children}</p>
@@ -512,7 +528,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
                 diningDetour: DiningDetour,
                 mallSourceGroup: ({value}) => <GuideSourceGroup value={value} />,
                 directoryPhone: ({ value }) => <a href={"tel:+1" + value.text.replace(/-/g, "")}>{value.text}</a>,
-                faq: ({value}) => <StoryFaq value={value} omitHeading={mallGuide}/>,
+                faq: ({value}) => upscale ? <div id="questions"><StoryFaq value={value}/></div> : <StoryFaq value={value} omitHeading={mallGuide}/>,
                 upcomingGameEvents: ({ value }) => hasCalendar ? (
                   <section>
                     <h2>{value.heading || "Upcoming events"}</h2>
@@ -524,7 +540,8 @@ export default async function Page({ params }: { params: { slug: string } }) {
                   chartFigures[value.asset?._ref] ? <div id={figureMetadata[value._key] ? value._key : undefined}><StoryDataChart chart={chartFigures[value.asset._ref]} caption={value.caption} /></div> : value.imageUrl ? (
                     mallGuide ? <GuideImage image={value} sourceHref={mallSource("source-2")} parcelSource={mallSource("source-36")} solicitation={mallSource("source-6")} /> :
                     <figure>
-                      <img src={value.imageUrl} alt={value.alt || ""} loading="lazy" decoding="async" />
+                      <img src={value.imageUrl} alt={value.alt || ""} loading="lazy" decoding="async"
+                        {...(value._key === "kmdumplings" ? {width:926,height:617,style:{height:"auto",maxWidth:"100%"}} : value._key === "pampasphoto" ? {width:1150,height:1534,style:{height:"auto",maxWidth:"100%"}} : {})} />
                       {value.caption && <figcaption>{value.caption}</figcaption>}
                     </figure>
                   ) : null,
@@ -544,7 +561,9 @@ export default async function Page({ params }: { params: { slug: string } }) {
                   : recruitTables.some(table => table._key === value._key)
                   ? (value._key === recruitTables[0]._key ? <RecruitDirectory tables={recruitTables} transition={recruitTransition} /> : null)
                   : figureMetadata[value._key] ? <div id={value._key}><StoryCallout value={value} /></div> : <StoryCallout value={value} />,
-                tldr: StorySummary,
+                tldr: ({value}) => upscale
+                  ? <RestaurantIndex rows={rows} fallback={<StorySummary value={value} />} />
+                  : <StorySummary value={value} />,
                 editorsNote: ({ value }) => (
                   <aside>
                     <h2>{value.title || "Editor’s note"}</h2>

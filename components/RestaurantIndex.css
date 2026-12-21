@@ -1,0 +1,187 @@
+.article-body .restaurant-index {
+  margin: 1.5rem 0 2rem;
+  background: var(--surface);
+  border-left: 3px solid var(--orange);
+  padding: 1rem 1.15rem 0.4rem;
+  scroll-margin-top: 7rem;
+}
+.article-body .restaurant-index h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.8rem;
+  margin: 0;
+  font-size: 1.32rem;
+  line-height: 1.25;
+  color: var(--text-orange);
+}
+.restaurant-index h2 span {
+  color: var(--ink);
+}
+.article-body .restaurant-index table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+  font-size: 0.91rem;
+  line-height: 1.36;
+  margin: 0;
+  color: var(--ink);
+}
+.restaurant-index caption {
+  text-align: left;
+  padding: 0.5rem 0 0.8rem;
+  font-size: 0.95rem;
+}
+.restaurant-index :is(td, th) {
+  padding: 0.7rem 0.35rem;
+  vertical-align: top;
+  text-align: left;
+  border-block-end: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+
+.restaurant-index tr > :first-child {
+  width: 25%;
+  padding-left: 0;
+}
+.restaurant-index tr > :nth-child(2) {
+  width: 17%;
+}
+.restaurant-index tr > :nth-child(3) {
+  width: 15%;
+  font-variant-numeric: tabular-nums;
+}
+.restaurant-index tr > :nth-child(4) {
+  width: 19%;
+  font-variant-numeric: tabular-nums;
+}
+.restaurant-index small {
+  display: block;
+  font-weight: 400;
+  color: #494943;
+  font-size: 0.79rem;
+  white-space: normal;
+  margin-top: 0.15rem;
+}
+.restaurant-index tr > :last-child {
+  padding-right: 0;
+}
+.restaurant-index thead th {
+  font-size: 0.84rem;
+  vertical-align: bottom;
+  border-color: #999993;
+}
+.restaurant-index td:nth-child(4) {
+  white-space: nowrap;
+  font-weight: 600;
+}
+.restaurant-index td span,
+.article-body .restaurant-index th a {
+  color: var(--text-orange);
+}
+.restaurant-index th a {
+  text-underline-offset: 3px;
+}
+.restaurant-index tbody tr:is(:hover, :focus-within) {
+  background: white;
+}
+.article-body .restaurant-index #ratings-note {
+  font-size: 0.82rem;
+  margin: 0.8rem 0;
+  color: #494943;
+}
+.article-body:has(.restaurant-index) h2[id] {
+  scroll-margin-top: 7rem;
+}
+@media (max-width: 760px) {
+  .article-body .restaurant-index {
+    padding: 0.85rem 0.8rem 0.25rem;
+  }
+  .restaurant-index thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .restaurant-index tbody,
+  .restaurant-index table {
+    display: block;
+  }
+  .restaurant-index tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    border-top: 1px solid var(--rule);
+    gap: 0.15rem 0.5rem;
+    padding: 0.65rem 0;
+  }
+  .restaurant-index tbody tr > :nth-child(n) {
+    width: auto;
+    padding: 0;
+    border: none;
+  }
+
+  .restaurant-index tbody td:is(:nth-child(2), :nth-child(3)) {
+    grid-column: 1;
+    color: #494943;
+    font-size: 0.84rem;
+  }
+  .restaurant-index tbody td:nth-child(3)::after {
+    content: " per person";
+  }
+  .restaurant-index tbody td:nth-child(4) {
+    grid-area: 1/2/4/3;
+    text-align: right;
+    font-size: 0.85rem;
+  }
+  .restaurant-index tbody td:nth-child(4)::before {
+    content: "Google";
+    display: block;
+    font-size: 0.75rem;
+    color: #494943;
+  }
+  .restaurant-index tbody td:last-child {
+    grid-column: 1/-1;
+  }
+}
+.article-body .restaurant-hours {
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.article-body .restaurant-hours strong:not(:first-child) {
+  display: inline-block;
+  min-width: 5.4em;
+  font-weight: 600;
+}
+.article-body .restaurant-hours strong:first-child {
+  display: inline-block;
+  margin-bottom: 0.15em;
+}
+.article-body .restaurant-hours a:first-of-type {
+  display: inline-block;
+  margin-top: 0.3em;
+}
+.article-body .restaurant-hours + p {
+  margin-top: 0.25rem;
+}
+.article-body p.restaurant-hours {
+  margin-bottom: 0;
+}
+
+.article-body figure.atg-diner-post {
+  width: 100%;
+  max-width: 400px;
+  margin: 1.25rem auto;
+}
+.article-body .atg-diner-post iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: var(--surface);
+  border-radius: 5px;
+}
+.article-body .atg-diner-post figcaption {
+  overflow-wrap: anywhere;
+}
