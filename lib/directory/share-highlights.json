@@ -1,4 +1,139 @@
 {
+  "the-galloping-galette-dacula": {
+    "primary": "Food",
+    "evidence": "galettes",
+    "style": "Bistro",
+    "panel": {
+      "label": "French bistro",
+      "background": "#182E46",
+      "accent": "#FBDDA7"
+    },
+    "line": "Savory galettes and beef bourguignon",
+    "seoTitle": "The Galloping Galette | French Bistro in Dacula, GA",
+    "seoDescription": "The Galloping Galette on Second Avenue in Dacula serves savory galettes, beef bourguignon and trout in white wine butter sauce.",
+    "ogTitle": "What’s on the Dacula menu at The Galloping Galette?",
+    "ogDescription": "The Dacula and Braselton menus differ. On Second Avenue, look for braised lamb shanks and trout in white wine butter sauce."
+  },
+  "bare-bones-steakhouse-buford": {
+    "primary": "Food",
+    "evidence": "wood fire",
+    "style": "Steakhouse",
+    "panel": {
+      "label": "Wood-fired steaks",
+      "background": "#34251C",
+      "accent": "#FFD186"
+    },
+    "line": "Downtown dining in a former bank",
+    "seoTitle": "Bare Bones Steakhouse | Wood-Fired Steaks in Buford, GA",
+    "seoDescription": "Bare Bones Steakhouse cooks over a wood fire in a former bank in downtown Buford. The rooftop is first come, first served for guests 21 and up.",
+    "ogTitle": "A former bank houses Buford’s Bare Bones Steakhouse",
+    "ogDescription": "Heading upstairs for sangria? Rooftop tables are first come, first served for guests 21 and up, even with a dinner reservation."
+  },
+  "pampas-steakhouse-johns-creek": {
+    "primary": "Food",
+    "evidence": "Malbec",
+    "style": "Steakhouse",
+    "panel": {
+      "label": "Argentine steakhouse",
+      "background": "#441D33",
+      "accent": "#FFC8AE"
+    },
+    "line": "Mixed grill and Argentine Malbec",
+    "seoTitle": "Pampas Steakhouse | Argentine Steaks in Johns Creek, GA",
+    "seoDescription": "Find Pampas Steakhouse on State Bridge Road in Johns Creek for Argentine steaks, Malbec and a mixed grill with lamb chops, chorizo and tablita.",
+    "ogTitle": "What comes on the mixed grill at Pampas in Johns Creek?",
+    "ogDescription": "The platter brings together tablita, lamb chops, chorizo and a pork chop. Look for a Malbec from Salta on the wine list."
+  },
+  "merge-caribbean-cuisine-duluth": {
+    "primary": "Food",
+    "evidence": "Caribbean",
+    "style": "Restaurants",
+    "panel": {
+      "label": "Caribbean restaurant",
+      "background": "#103934",
+      "accent": "#FFD184"
+    },
+    "line": "Grilled lamb chops and a cocktail lounge",
+    "seoTitle": "Merge Caribbean Cuisine | Restaurant & Lounge in Duluth, GA",
+    "seoDescription": "Merge Caribbean Cuisine near the old Gwinnett Place Mall in Duluth serves grilled lamb chops with jerk rosemary wine sauce and has a separate cocktail lounge.",
+    "ogTitle": "Grilled lamb chops in jerk rosemary sauce at Merge in Duluth",
+    "ogDescription": "Near the old Gwinnett Place Mall, Merge has a separate cocktail lounge and a six-layer chocolate cake for dessert."
+  },
+  "frankies-the-steakhouse-duluth": {
+    "primary": "Food",
+    "evidence": "Dover sole",
+    "style": "Steakhouse",
+    "panel": {
+      "label": "Steakhouse",
+      "background": "#271C27",
+      "accent": "#F6C489"
+    },
+    "line": "Steaks and smoked bourbon cocktails",
+    "seoTitle": "Frankie’s The Steakhouse | Fine Dining in Duluth, GA",
+    "seoDescription": "Find Frankie’s The Steakhouse on the third floor of the 1818 Club in Duluth for steaks, Dover sole and bourbon cocktails smoked over maple.",
+    "ogTitle": "A maple-smoked New Fashioned at Frankie’s in Duluth",
+    "ogDescription": "The bartender smokes Woodford Reserve over a maple plank. For dinner, try the Dover sole with lemon and capers."
+  },
+  "hw-steakhouse-peachtree-corners": {
+    "primary": "Food",
+    "evidence": "Delmonico",
+    "style": "Steakhouse",
+    "panel": {
+      "label": "Steakhouse",
+      "background": "#142D2A",
+      "accent": "#EBD99A"
+    },
+    "line": "Delmonico ribeye and Maryland crab cakes",
+    "seoTitle": "H&W Steakhouse | Steaks & Seafood in Peachtree Corners, GA",
+    "seoDescription": "H&W Steakhouse in Peachtree Corners serves Delmonico ribeye and Maryland crab cakes. The bar offers small plates from 4 to 6 p.m.",
+    "ogTitle": "Small plates before dinner at H&W in Peachtree Corners",
+    "ogDescription": "The bar serves small plates from 4 to 6 p.m. The Peachtree Julep blends bourbon with peach, honey and mint."
+  },
+  "parkside-district-lawrenceville": {
+    "primary": "Food",
+    "evidence": "oysters",
+    "style": "Seafood restaurant",
+    "panel": {
+      "label": "Seafood and steaks",
+      "background": "#172F46",
+      "accent": "#AEE7E6"
+    },
+    "line": "Charbroiled oysters and local craft beer",
+    "seoTitle": "Parkside District | Seafood & Steaks in Lawrenceville, GA",
+    "seoDescription": "Parkside District, also listed as Parkside at the ’Ville, serves charbroiled oysters, seasonal seafood and hand-cut steaks in Lawrenceville.",
+    "ogTitle": "Charbroiled oysters at Parkside District in Lawrenceville",
+    "ogDescription": "Pair the oysters with a local craft beer or a cocktail. You’ll find the restaurant at 909 Parkside Walk Lane."
+  },
+  "kitchen-master-suwanee": {
+    "primary": "Food",
+    "evidence": "soup dumplings",
+    "style": "Dim sum",
+    "panel": {
+      "label": "Chinese restaurant",
+      "background": "#401B1C",
+      "accent": "#FFE0AB"
+    },
+    "line": "Handmade soup dumplings",
+    "seoTitle": "Kitchen Master | Soup Dumplings in Suwanee, GA",
+    "seoDescription": "Watch cooks fold soup dumplings at Kitchen Master in Suwanee. Choose Berkshire pork or spicy mala, or ask about private dining for up to 12 per room.",
+    "ogTitle": "Watch soup dumplings take shape at Kitchen Master in Suwanee",
+    "ogDescription": "Try the Berkshire pork and spicy mala dumplings side by side. Each of the four private rooms seats up to 12."
+  },
+  "lucianos-ristorante-italiano-duluth": {
+    "primary": "Food",
+    "evidence": "pappardelle",
+    "style": "Restaurants",
+    "panel": {
+      "label": "Italian restaurant",
+      "background": "#243321",
+      "accent": "#FAD4A0"
+    },
+    "line": "Pappardelle lasagna and Italian wine",
+    "seoTitle": "Luciano’s Ristorante Italiano | Italian Dining in Duluth, GA",
+    "seoDescription": "Luciano’s Ristorante Italiano on Sugarloaf Parkway in Duluth serves pappardelle lasagna and sausage rigatoni, with set menus for private dinners.",
+    "ogTitle": "Luciano’s in Duluth makes its lasagna with pappardelle",
+    "ogDescription": "The Lasagna Coco Pazzo layers wide pasta ribbons with Bolognese, ricotta and mozzarella. The red sangria starts with Lambrusco."
+  },
   "angel-bakery-norcross": {
     "primary": "Food",
     "evidence": "sesame",

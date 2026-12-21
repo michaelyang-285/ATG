@@ -6,6 +6,7 @@ import {branchName, publicAddress} from "./branch";
 import highlights from "./share-highlights.json";
 
 type Highlight = {
+  panel?: {label: string; background: string; accent: string};
   primary: string; evidence?: string; style: string; line: string; shortName?: string; showStreet?: boolean;
   branchHook?: string; seoTitle?: string; seoDescription?: string; ogTitle?: string; ogDescription?: string;
 };
@@ -49,7 +50,7 @@ export function directoryCard(b: Business) {
   let detail = entry?.line || street || secondary;
   if (entry?.showStreet && street) detail = street + " · " + entry.line;
   if (b.branch?.street) detail = b.branch.street;
-  return {name: compact(entry?.shortName || b.name), ...style, location: location.label, detail: compact(detail)};
+  return {name: compact(entry?.shortName || b.name), ...style, ...entry?.panel, location: location.label, detail: compact(detail)};
 }
 
 export type DirectoryCard = ReturnType<typeof directoryCard>;
