@@ -511,7 +511,8 @@ img {
 .article figure:has(> img + figcaption) {
   margin-block-end: 1.75rem;
 }
-.article figure > img + figcaption {
+.article figure > img + figcaption,
+.article .atg-diner-post > iframe + figcaption {
   padding: .5rem .75rem;
   border-inline-start: 3px solid var(--orange);
   background: var(--surface);
