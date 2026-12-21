@@ -1,3 +1,5 @@
+import { diningList } from "@/lib/guide-comparison";
+import { GuideComparison, comparisonRows } from "@/components/GuideComparison";
 import { diningPhotoSize, diningRows, diningSchema, upscaleSlug } from "@/lib/upscale-dining";
 import { RestaurantIndex, DinerPost } from "@/components/RestaurantIndex";
 import { gunzipSync } from "node:zlib";
@@ -409,6 +411,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
       citation: body.flatMap(block => block.markDefs || []).map(mark => mark.href).filter(href => href?.includes("/story-details/"))
     });
   }
+  const comparison = comparisonRows(body);
   const locations = story.format === "guide" ? guideContentLocations(body) : [];
   const release = isPressRelease(story);
   const dateline = release && releaseDateline(readingBlocks[0]);
@@ -435,6 +438,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
       ...(story.image?.credit && story.image.credit === story.author?.name && {creator: storyAuthor(story.author)})
     } : imageUrl(story.image) || undefined,
     ...(upscale && faqItems?.length && {hasPart: {"@id":canonical+"#questions"}}),
+    ...(diningGuide && comparison.length > 0 && {mainEntity:diningList(body, comparison, story.title, canonical)}),
     ...(upscale && diningSchema(canonical, story.title, rows,
       body.find(b => b._key === "parksideextra")?.markDefs?.find(m => m._key === "park")?.href)),
     author: release && story.author?.name ? {"@type":"Organization", name: story.author.name} : storyAuthor(story.author),
@@ -449,7 +453,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
       {"@type":"ListItem",position:2,name:"Local life",item:"https://allthingsgwinnett.com/local-life"},
       {"@type":"ListItem",position:3,name:story.title,item:canonical}
     ]}] : []),
-    ...(faqItems?.length ? [{"@context":"https://schema.org","@type":"FAQPage","@id":canonical+"#questions",
+    ...(faqItems?.length && !story.guideRestaurants ? [{"@context":"https://schema.org","@type":"FAQPage","@id":canonical+"#questions",
       mainEntity:faqItems.map((item:{question:string;answer:{children:{text:string}[]}[]})=>({
         "@type":"Question",name:item.question,acceptedAnswer:{"@type":"Answer",text:item.answer.map(row=>row.children.map(span=>span.text).join("")).join(" ")}
       }))}] : [])
@@ -467,9 +471,9 @@ export default async function Page({ params }: { params: { slug: string } }) {
           <h1>{story.title}</h1>
           {story.excerpt && <p className="lead-deck">{story.excerpt}</p>}
           <p className="byline"><StoryByline story={story} /></p>
-          {diningGuide && <DiningMenu blocks={readingBlocks} />}
+          {diningGuide && !comparison.length && <DiningMenu blocks={readingBlocks} />}
           {leadSummary && <div className="article-body"><StorySummary value={leadSummary} /></div>}
-          {upscale ? null : mallLeadImage ? <GuideLeadImage original={mallLeadImage} alt={story.image?.alt} caption={story.image?.caption} /> : diningGuide || release ? (
+          {upscale || (diningGuide && !story.image?.asset) ? null : mallLeadImage ? <GuideLeadImage original={mallLeadImage} alt={story.image?.alt} caption={story.image?.caption} /> : diningGuide || release ? (
             <figure className={release ? "release-lead" : "dining-lead"}>
               <StoryImage story={story} priority quality={70} sizes="(max-width: 760px) calc(100vw - 40px), 760px" />
               {(story.image?.caption || story.image?.credit) && <figcaption>{[story.image?.caption, story.image?.credit].filter(Boolean).join(" · ")}</figcaption>}
@@ -498,7 +502,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
                   const heading = value.children?.map(span => String(span.text || "")).join("") || "";
                   if (!story.guideRestaurants || !/^\d+\. /.test(heading) || !heading.includes(" | ")) return <h2>{children}</h2>;
                   const [name, detail] = heading.split(" | ");
-                  return <h2>{name}<small style={{display:"block",fontSize:"1rem",fontWeight:500,marginTop:6}}>{detail}</small></h2>;
+                  return <h2 id={comparison.length ? value._key : undefined} style={comparison.length ? {scrollMarginTop:"7rem"} : undefined}>{name}<small style={{display:"block",fontSize:"1rem",fontWeight:500,marginTop:6}}>{detail}</small></h2>;
                 },
                 h3: ({ children, value }) => {
                   const logo = headingLogos.get(value._key);
@@ -507,7 +511,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
                       <img src={logo} alt="" loading="lazy" decoding="async" />
                       <span>{children}</span>
                     </h3>
-                  ) : <h3>{children}</h3>;
+                  ) : <h3 id={comparison.length ? value._key : undefined} style={comparison.length ? {scrollMarginTop:"7rem"} : undefined}>{children}</h3>;
                 },
                 normal: ({children,value}) => upscale && /^dinermedia[0-9]+$/.test(value._key || "")
                   ? <DinerPost href={String(value.markDefs?.[0]?.href || "")} title={String(value.children?.[0]?.text || "Restaurant visit")}>{children}</DinerPost>
@@ -569,7 +573,9 @@ export default async function Page({ params }: { params: { slug: string } }) {
                   : recruitTables.some(table => table._key === value._key)
                   ? (value._key === recruitTables[0]._key ? <RecruitDirectory tables={recruitTables} transition={recruitTransition} /> : null)
                   : figureMetadata[value._key] ? <div id={value._key}><StoryCallout value={value} /></div> : <StoryCallout value={value} />,
-                tldr: ({value}) => upscale
+                tldr: ({value}) => value._key === "localcompare" && comparison.length
+                  ? <GuideComparison heading={value.heading} rows={comparison} lights={story._id === "atg-christmas-lights-gwinnett-2026"} />
+                  : upscale
                   ? <RestaurantIndex rows={rows} fallback={<StorySummary value={value} />} />
                   : <StorySummary value={value} />,
                 editorsNote: ({ value }) => (

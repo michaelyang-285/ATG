@@ -1,0 +1,45 @@
+.article-body .guide-compare {
+  background: var(--surface);
+  border-left: 3px solid var(--orange);
+  padding: 1rem clamp(0.65rem, 2vw, 1.25rem);
+  margin: 1.5rem 0 2rem;
+}
+.article-body .guide-compare h2 {
+  margin: 0 0 0.75rem;
+  color: var(--text-orange);
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+.guide-compare h2 span {
+  color: var(--ink);
+  margin-left: 0.35rem;
+}
+.article-body .guide-compare table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+  line-height: 1.4;
+  font-size: 0.96rem;
+  margin: 0;
+}
+.guide-compare :is(td, th) {
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+  padding: 0.65rem 0.4rem;
+  overflow-wrap: anywhere;
+}
+.article-body .guide-compare a {
+  color: var(--text-orange);
+  text-underline-offset: 0.18em;
+}
+.guide-compare small {
+  display: block;
+  font-size: 0.85rem;
+  color: #494943;
+  font-weight: 400;
+}
+.guide-compare tr:is(:hover, :focus-within) {
+  background: white;
+}
