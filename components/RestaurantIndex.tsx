@@ -63,6 +63,35 @@ export function RestaurantIndex({
   );
 }
 
+function dinerEmbed(href: string) {
+  const ig = /^https:\/\/www\.instagram\.com\/(reel|p)\/[a-zA-Z0-9_-]+\/$/.exec(
+    href,
+  );
+  if (ig) return { src: href + "embed/", height: ig[1] === "reel" ? 645 : 560 };
+  const yt = /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/.exec(href);
+  if (yt)
+    return {
+      src: "https://www.youtube-nocookie.com/embed/" + yt[1],
+      height: 360,
+      layout: "wide",
+    };
+  const fb =
+    /^https:\/\/www\.facebook\.com\/(reel|[\w.]+\/videos)\/(\d+)\/$/.exec(href);
+  if (fb) {
+    const params = new URLSearchParams({
+      href,
+      show_text: "false",
+      width: "400",
+      autoplay: "false",
+    });
+    return {
+      src: "https://www.facebook.com/plugins/video.php?" + params,
+      height: 711,
+      layout: "vertical",
+    };
+  }
+}
+
 export function DinerPost({
   href,
   title,
@@ -72,16 +101,15 @@ export function DinerPost({
   title: string;
   children: React.ReactNode;
 }) {
-  const match =
-    /^https:\/\/www\.instagram\.com\/(reel|p)\/([a-zA-Z0-9_-]+)\/$/.exec(href);
-  if (!match) return <p>{children}</p>;
+  const embed = dinerEmbed(href);
+  if (!embed) return <p>{children}</p>;
   return (
-    <figure className="atg-diner-post">
+    <figure className="atg-diner-post" data-player={embed.layout}>
       <iframe
-        src={href + "embed/"}
+        src={embed.src}
         title={title.trim()}
-        width="400"
-        height={match[1] === "reel" ? 645 : 560}
+        width={embed.layout === "wide" ? 640 : 400}
+        height={embed.height}
         loading="lazy"
         allow="fullscreen; encrypted-media; picture-in-picture"
         allowFullScreen

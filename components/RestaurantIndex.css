@@ -183,3 +183,14 @@
 .article-body .atg-diner-post figcaption {
   overflow-wrap: anywhere;
 }
+
+.article-body figure.atg-diner-post[data-player="wide"] {
+  max-width: 640px;
+}
+.article-body .atg-diner-post[data-player] iframe {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.article-body .atg-diner-post[data-player="vertical"] iframe {
+  aspect-ratio: 9 / 16;
+}

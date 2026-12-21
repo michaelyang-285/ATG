@@ -513,7 +513,8 @@ export default async function Page({ params }: { params: { slug: string } }) {
                     </h3>
                   ) : <h3 id={comparison.length ? value._key : undefined} style={comparison.length ? {scrollMarginTop:"7rem"} : undefined}>{children}</h3>;
                 },
-                normal: ({children,value}) => upscale && /^dinermedia[0-9]+$/.test(value._key || "")
+                normal: ({children,value}) => (upscale && /^dinermedia[0-9]+$/.test(value._key || ""))
+                  || (diningGuide && value._key?.endsWith("video") && value.markDefs?.length === 1)
                   ? <DinerPost href={String(value.markDefs?.[0]?.href || "")} title={String(value.children?.[0]?.text || "Restaurant visit")}>{children}</DinerPost>
                   : upscale && /^visit[0-9]+$/.test(value._key || "")
                   ? <p className="restaurant-hours">{children}</p>
