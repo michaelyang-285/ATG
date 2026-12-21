@@ -15,9 +15,7 @@ export function RestaurantIndex({
       className="restaurant-index"
       aria-labelledby="index-heading"
     >
-      <h2 id="index-heading">
-        TL;DR <span>Where to eat at a glance</span>
-      </h2>
+      <h2 id="index-heading">Compare Restaurants</h2>
       <table aria-describedby="ratings-note">
         <caption>
           {rows.length} restaurants in the Gwinnett area for date nights and

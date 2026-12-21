@@ -61,3 +61,17 @@ test("dining images reserve their natural ratio before a reader jumps down the g
   assert.deepEqual(diningPhotoSize(), {});
   assert.deepEqual(diningPhotoSize("image-abc-0x1200-jpg"), {});
 });
+
+test("use a stable directory slug for the table and schema while keeping previous targets", () => {
+  const guide = structuredClone(sample);
+  guide.splice(3, 0, {
+    _key: "profile",
+    children: [{ text: "ATG directory", marks: ["atgprofile"] }],
+    markDefs: [{ _key: "atgprofile", href: base + "/directory/cafe-duluth" }],
+  });
+  const rows = diningRows(guide);
+  assert.equal(rows[0].id, "cafe-duluth");
+  assert.equal(rows[0].legacyId, "heading0");
+  assert.equal(rows[0].score, "4.8");
+  assert.equal(diningSchema(canonical, "Guide", rows).mainEntity.itemListElement[0].url, canonical + "#cafe-duluth");
+});
