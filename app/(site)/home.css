@@ -58,3 +58,31 @@
   .homepage .newsletter form { width: 100%; grid-template-columns: 1fr; gap: .7rem; }
   .home-business { display: grid; }
 }
+
+/* Share the lead row with the summary when a full-width portrait would dominate. */
+@media (min-width: 761px) {
+  .homepage .lead-story:has(.story-image-tall):has(.lead-deck) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(13rem, 1fr);
+    column-gap: clamp(1rem, 2vw, 1.75rem);
+    grid-template-rows: auto auto auto auto;
+  }
+  .homepage .lead-story:has(.story-image-tall) > :is(.story-label, .featured-headline) {
+    grid-column: 1 / -1;
+  }
+  .homepage .lead-story:has(.story-image-tall) > a {
+    grid-area: 3 / 1 / 5 / 2;
+    align-self: center;
+  }
+  .homepage .lead-story:has(.story-image-tall) .lead-deck {
+    grid-area: 3 / 2;
+    align-self: end;
+    margin: 0;
+    font-size: clamp(1rem, 1.45vw, 1.2rem);
+    line-height: 1.45;
+  }
+  .homepage .lead-story:has(.story-image-tall) .home-lead-links {
+    grid-area: 4 / 2;
+    align-self: start;
+  }
+}
