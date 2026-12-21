@@ -1141,3 +1141,7 @@ body select:not([multiple]):not([size]):focus-visible {
   .release-dateline time::before { left: -12px; }
   .release-dateline :is(strong, time) { gap: 5px; }
 }
+
+.homepage .lead-story .story-image.story-image-tall {
+  aspect-ratio: 5 / 4;
+}

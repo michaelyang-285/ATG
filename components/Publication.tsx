@@ -21,17 +21,21 @@ export function StoryImage({
   quality?: number;
   sizes?: string;
 }) {
-  const src = imageUrl(story.image);
+  // Keep the flame and the steak together when this portrait leads a section.
+  const tallFeature = priority && story.image?.asset?._ref ===
+    "image-94f998ead25ac28224237c4a851fdfa03a88c577-1150x1534-jpg";
+  const height = tallFeature ? 960 : 675;
+  const src = imageUrl(story.image, 1200, height);
   return src ? (
     <Image
       src={src}
       alt={story.image?.alt || ""}
       width={1200}
-      height={675}
+      height={height}
       priority={priority}
       sizes={sizes}
       quality={quality}
-      className="story-image"
+      className={tallFeature ? "story-image story-image-tall" : "story-image"}
     />
   ) : null;
 }
