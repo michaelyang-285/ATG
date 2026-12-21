@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import test from "node:test";
-import { diningRows, diningSchema } from "../lib/upscale-dining.ts";
+import { diningPhotoSize, diningRows, diningSchema } from "../lib/upscale-dining.ts";
 
 const base = "https://allthingsgwinnett.com";
 const canonical = base + "/stories/fancy-restaurants-in-gwinnett";
@@ -50,4 +50,14 @@ test("table and structured data agree, with bonus and third-party reviews exclud
 test("unmatched headings leave the plain summary without a fabricated list", () => {
   const data = diningSchema(canonical, "Guide", diningRows(sample.slice(0, 1)));
   assert(!data.mainEntity);
+});
+
+test("dining images reserve their natural ratio before a reader jumps down the guide", () => {
+  for (const [width, height, ext] of [[1194, 672, "jpg"], [752, 752, "webp"], [1150, 1534, "jpg"]]) {
+    assert.deepEqual(diningPhotoSize(`image-abc123-${width}x${height}-${ext}`), {
+      width, height, style: {width: "100%", height: "auto"},
+    });
+  }
+  assert.deepEqual(diningPhotoSize(), {});
+  assert.deepEqual(diningPhotoSize("image-abc-0x1200-jpg"), {});
 });

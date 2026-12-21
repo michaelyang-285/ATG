@@ -164,3 +164,11 @@ export function diningSchema(
     },
   };
 }
+
+// Reserve the original photo's space before lazy loading so a jump to a later
+// restaurant stays aligned as the earlier images arrive.
+export function diningPhotoSize(ref?: string) {
+  const match = ref?.match(/^image-[a-zA-Z0-9]+-([1-9]\d*)x([1-9]\d*)-[a-z0-9]+$/);
+  if (!match) return {};
+  return {width: Number(match[1]), height: Number(match[2]), style: {width: "100%", height: "auto"}};
+}

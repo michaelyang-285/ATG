@@ -1,4 +1,4 @@
-import { diningRows, diningSchema, upscaleSlug } from "@/lib/upscale-dining";
+import { diningPhotoSize, diningRows, diningSchema, upscaleSlug } from "@/lib/upscale-dining";
 import { RestaurantIndex, DinerPost } from "@/components/RestaurantIndex";
 import { gunzipSync } from "node:zlib";
 import { DiningDetour, DiningMenu, DiningStop, diningBlocks, diningGuideSlug } from "@/components/DiningGuide";
@@ -541,7 +541,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
                     mallGuide ? <GuideImage image={value} sourceHref={mallSource("source-2")} parcelSource={mallSource("source-36")} solicitation={mallSource("source-6")} /> :
                     <figure>
                       <img src={value.imageUrl} alt={value.alt || ""} loading="lazy" decoding="async"
-                        {...(value._key === "kmdumplings" ? {width:926,height:617,style:{height:"auto",maxWidth:"100%"}} : value._key === "pampasphoto" ? {width:1150,height:1534,style:{height:"auto",maxWidth:"100%"}} : {})} />
+                        {...(upscale ? diningPhotoSize(value.asset?._ref) : value._key === "kmdumplings" ? {width:926,height:617,style:{height:"auto",maxWidth:"100%"}} : value._key === "pampasphoto" ? {width:1150,height:1534,style:{height:"auto",maxWidth:"100%"}} : {})} />
                       {value.caption && <figcaption>{value.caption}</figcaption>}
                     </figure>
                   ) : null,
