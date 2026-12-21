@@ -13,18 +13,20 @@ import {
 export function StoryImage({
   story,
   priority = false,
+  homepageLead = false,
   quality,
   sizes = "(max-width: 760px) 100vw, 65vw",
 }: {
   story: Story;
   priority?: boolean;
+  homepageLead?: boolean;
   quality?: number;
   sizes?: string;
 }) {
   // Keep the flame and the steak together when this portrait leads a section.
   const tallFeature = priority && story.image?.asset?._ref ===
     "image-94f998ead25ac28224237c4a851fdfa03a88c577-1150x1534-jpg";
-  const height = tallFeature ? 960 : 675;
+  const height = homepageLead ? 1200 : tallFeature ? 960 : 675;
   const src = imageUrl(story.image, 1200, height);
   return src ? (
     <Image

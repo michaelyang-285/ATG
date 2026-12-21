@@ -1,3 +1,4 @@
+import { upscaleSlug } from "@/lib/upscale-dining";
 import { landingPageMetadata } from "@/lib/landing-page-metadata";
 import {publisher,website,siteUrl} from "@/lib/publisher";
 import WeekendPreview from "@/components/WeekendPreview";
@@ -35,6 +36,11 @@ export default async function HomePage() {
   const { stories, settings, businesses } = await getPublication();
   const now = Date.now();
   const { lead: featured, sidebar } = homepageStories(stories, settings, now);
+  const dining = featured?.slug === upscaleSlug;
+  const headline = dining ? "10 Upscale Restaurants in Gwinnett" : featured?.title;
+  const summary = dining
+    ? "Planning a date night or a birthday dinner? Compare prices, dress codes and private dining options at 10 local restaurants."
+    : firstSentence(featured?.excerpt);
   return (
     <main id="main" className="site-width homepage">
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@type":"WebPage","@id":siteUrl+"/#homepage",url:siteUrl+"/",name:publisher.name,isPartOf:{"@id":website["@id"]},about:{"@id":publisher["@id"]}})}}/>
@@ -50,13 +56,13 @@ export default async function HomePage() {
             <>
               <p className="story-label">{storyLabel(featured)}{featured.publishedAt && <> · <time dateTime={featured.publishedAt}>{formatDate(featured.publishedAt)}</time></>}</p>
               <h1 className="featured-headline">
-                <Link href={storyHref(featured)}>{featured.title}</Link>
+                <Link href={storyHref(featured)}>{headline}</Link>
               </h1>
-              <Link href={storyHref(featured)} tabIndex={-1} aria-hidden="true">
-                <StoryImage story={featured} priority quality={70} sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 950px) calc(65vw - 72px), (max-width: 1280px) calc(65vw - 83px), 748px" />
-              </Link>
-              {featured.excerpt && (
-                <p className="lead-deck">{firstSentence(featured.excerpt)}</p>
+              {featured.image?.asset && <Link className="lead-photo" href={storyHref(featured)} tabIndex={-1} aria-hidden="true">
+                <StoryImage story={featured} homepageLead priority quality={78} sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) 48vw, (max-width: 1280px) 31vw, 380px" />
+              </Link>}
+              {summary && (
+                <p className="lead-deck">{summary}</p>
               )}
               <div className="home-lead-links"><Link className="text-link" href={storyHref(featured)}>
                 {isGuide(featured) ? "Read the guide" : "Read the story"}{" "}
@@ -89,7 +95,7 @@ export default async function HomePage() {
             sidebar.map(story => <article className="story-preview" key={story._id}>
               <p className="story-label">{storyLabel(story)}{story.publishedAt && <> · <time dateTime={story.publishedAt}>{formatDate(story.publishedAt)}</time></>}</p>
               <h3><Link href={storyHref(story)}>{story.title}</Link></h3>
-              {story.excerpt && <p className="home-story-summary">{firstSentence(story.excerpt)}</p>}
+
             </article>)
           ) : (
             <>
