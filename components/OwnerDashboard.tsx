@@ -13,7 +13,7 @@ import DirectoryUpgradeNotice from "./DirectoryUpgradeNotice";
 import AtgVerified from "./AtgVerified";
 import { canUpgradeDirectoryListing, hasActiveDirectoryPlan } from "@/lib/directory/paid-status";
 import ListingPreview from "./ListingPreview";
-import { defaultWeek, isWeek, hoursError, type DayHours } from "@/lib/directory/hours";
+import { isWeek, hoursError, type DayHours } from "@/lib/directory/hours";
 import MySubmissions from "./MySubmissions";
 import {accountAdmin} from "@/lib/account-admin";
 import ApprovalNotifications from "./ApprovalNotifications";
@@ -24,7 +24,7 @@ import {ServiceAreas} from "./ServiceAreas";
 import { allOfGwinnett, formatServiceAreas, serviceAreaCities } from "@/lib/directory/locations";
 import { useEffect, useState, FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { additionalCategories, additionalCategoryError, additionalCategoryLimit, categories, services } from "@/lib/directory/categories";
+import { additionalCategories, additionalCategoryError, additionalCategoryLimit, categories, services, canOmitStreet } from "@/lib/directory/categories";
 import {blankSocial, networks} from "@/lib/directory/social";
 const blank = {
   ...blankSocial,
@@ -50,7 +50,7 @@ const blank = {
   social: "",
   booking: "",
   hours: "",
-  weeklyHours: defaultWeek() as DayHours[] | null,
+  weeklyHours: null as DayHours[] | null,
   logo: "",
   skipLogo: false,
   gallery: [] as string[],
@@ -69,7 +69,7 @@ type Row = {
 };
 const dueDate = (value: string) => new Date(value).toLocaleString("en-US", {dateStyle: "medium", timeStyle: "short", timeZone: "America/New_York"}) + " ET";
 function restoreDraft(saved: Partial<Draft>): Draft {
-  const weeklyHours = isWeek(saved.weeklyHours) ? saved.weeklyHours : saved.hours ? null : defaultWeek();
+  const weeklyHours = isWeek(saved.weeklyHours) ? saved.weeklyHours : null;
   const neighborhood = formatServiceAreas(serviceAreaCities(saved.neighborhood ?? allOfGwinnett));
   const knownCategories = Object.values(categories).flat();
   const selected = Array.isArray(saved.categories) ? saved.categories.filter(c => knownCategories.includes(c)) : [];
@@ -406,9 +406,10 @@ export default function OwnerDashboard() {
         setStep(0);
         throw Error("Shorten your business description to 1,000 characters or fewer.");
       }
-      if ((step === 1 || step === 4) && (!form.streetAddress.trim() || !eligibleLocation(form.city, form.zip))) {
+      const missingStreet = !form.streetAddress.trim() && !canOmitStreet(form.services, form.hideAddress);
+      if ((step === 1 || step === 4) && (missingStreet || !eligibleLocation(form.city, form.zip))) {
         setStep(1);
-        throw Error(!form.streetAddress.trim() ? "Enter your business street address." : areaError);
+        throw Error(missingStreet ? "Enter your business street address." : areaError);
       }
       if ((step === 1 || step === 4) && form.weeklyHours !== null) {
         const error = hoursError(form.weeklyHours);
@@ -699,12 +700,19 @@ export default function OwnerDashboard() {
                   ))}
                 </fieldset>
                 <ServiceAreas value={form.neighborhood} onChange={v=>change("neighborhood",v)}/>
-                {field("streetAddress", "Business street address (required)", true)}
+                {canOmitStreet(form.services, form.hideAddress) ?
+                  <><p>Only your service area will appear on your profile. We use your base city and ZIP code to check eligibility.</p>
+                    {field("streetAddress", "Business street address (optional)")}</> :
+                  field("streetAddress", "Business street address (required)", true)}
                 <BusinessLocationFields city={form.city} zip={form.zip} onChange={change} />
                 <label><input type="checkbox" checked={form.hideAddress}
                   onChange={e => change("hideAddress", e.target.checked)} />Hide address on profile</label>
                 <OperatingHoursFields week={form.weeklyHours} legacy={form.hours}
                   onChange={week => change("weeklyHours", week)} />
+                {(form.weeklyHours || form.hours) && <button type="button"
+                  onClick={() => setForm(f => f && {...f, weeklyHours: null, hours: ""})}>
+                  Remove operating hours
+                </button>}
                 </>}{step===2&&<>
                 <label><input type="checkbox" checked={form.hidePhone}
                   onChange={e => setForm(current => current && ({...current, hidePhone:e.target.checked,
