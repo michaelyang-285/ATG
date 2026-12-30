@@ -33,6 +33,7 @@ export const categories = {
     "Cleaning",
     "Lawn Care",
     "Handyman Services",
+    "Painting Services",
     "Plumbing",
     "Electrical",
     "HVAC",
@@ -95,4 +96,8 @@ export const additionalCategoryError = (primary: string) => `Choose up to ${addi
 
 export function additionalCategories(primary: string, selected: string[]) {
   return Array.from(new Set(selected.filter(category => category !== primary)));
+}
+
+export function canOmitStreet(selected: readonly string[], hidden: boolean) {
+  return hidden && selected.includes("Mobile") && !selected.includes("Storefront");
 }

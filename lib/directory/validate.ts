@@ -5,7 +5,7 @@ import { hoursError, validTime, type DayHours } from "./hours";
 import { descriptionLimit, descriptionLength } from "./description";
 import { eligibleLocation, areaError } from "./business-location";
 import {networks} from "./social";
-import { additionalCategories, additionalCategoryError, additionalCategoryLimit, categories, services } from "./categories";
+import { additionalCategories, additionalCategoryError, additionalCategoryLimit, categories, services, canOmitStreet } from "./categories";
 import { Failure } from "./server";
 import { galleryLimit } from "./gallery";
 export function listing(input: any, email: string, uid: string) {
@@ -38,7 +38,8 @@ export function listing(input: any, email: string, uid: string) {
   if (phone.replace(/\D/g, "").length < 7) invalid("phone");
   const city = field("city", true, 80), zip = field("zip", true, 10);
   const streetAddress = field("streetAddress");
-  if (!streetAddress) throw new Failure(400, "Enter your business street address.");
+  const selectedServices = choices("services", services);
+  if (!streetAddress && !canOmitStreet(selectedServices, input.hideAddress)) throw new Failure(400, "Enter your business street address.");
   if (!eligibleLocation(city, zip)) throw new Failure(400, areaError);
   if (typeof input.hideAddress !== "boolean" || typeof input.hidePhone !== "boolean")
     throw new Failure(400, "Choose your address and phone visibility.");
@@ -94,7 +95,7 @@ export function listing(input: any, email: string, uid: string) {
       summary: summary.trim(),
       category,
       categories: extras,
-      services: choices("services", services),
+      services: selectedServices,
       neighborhood,
       address: input.hideAddress ? "" : [streetAddress, city, "GA " + zip].join(", "),
       publicPhone: input.hidePhone ? "" : businessPhone,
